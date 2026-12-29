@@ -2,7 +2,7 @@
 
 - **Project:** Recalled
 - **Event:** Build Break
-- **What it does:** Tells you whether a consumer product has been recalled in the United States: type what it is and the model code on its label, and it answers "recalled", "possible" or "no match" from the official recall notices, with the notice, its photos and what to do. It can keep watching the item and alert you when a later notice matches it.
+- **What it does:** Tells you whether a consumer product has been recalled in the United States: type what it is and the model code on its label, and it answers "recalled", "possible" or "no match" from the official recall notices, with the notice, its photos and what to do. It can keep watching the item and alert you when a later notice matches it. A shop or daycare can check a batch of things and get a dated record of the check.
 - **Live app:** not deployed
 - **Repo:** private
 - **Frontend:** not deployed
@@ -13,11 +13,11 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-29T07:13:21Z
-- **Last updated:** 2026-12-29T07:40:25Z
+- **Last updated:** 2026-12-29T07:52:54Z
 
 ## Partner evidence
 
-- **Convex:** stores every recall notice and the model codes found in it, checks an item against them inside one mutation and writes each check down, loads the feed by action a year at a time through the scheduler, re-reads it daily by cron, and searches notice names with a full-text index. Watched items and their alerts are live queries; each saved notice queues a matching job in its own transaction, run through the workpool component, and the rate-limiter component caps the public check (`convex/schema.ts`, `convex/recalls.ts`, `convex/check.ts`, `convex/match.ts`, `convex/watch.ts`, `convex/feeds.ts`, `convex/crons.ts`, `convex/convex.config.ts`, `convex/limits.ts`, `convex/pools.ts`, `src/App.tsx`, `src/Watching.tsx`)
+- **Convex:** stores every recall notice and the model codes found in it, checks an item against them inside one mutation and writes each check down, loads the feed by action a year at a time through the scheduler, re-reads it daily by cron, and searches notice names with a full-text index. Watched items and their alerts are live queries; each saved notice queues a matching job in its own transaction, run through the workpool component, and the rate-limiter component caps the public check (`convex/schema.ts`, `convex/recalls.ts`, `convex/check.ts`, `convex/match.ts`, `convex/watch.ts`, `convex/shelf.ts`, `convex/feeds.ts`, `convex/crons.ts`, `convex/convex.config.ts`, `convex/limits.ts`, `convex/pools.ts`, `src/Check.tsx`, `src/Watching.tsx`, `src/Shelf.tsx`, `src/Record.tsx`)
 
 ## Log
 
@@ -52,7 +52,7 @@ on 1,000 real items: 1,000 "recalled" with the maker named; with no maker named,
 817 "recalled" and 183 "possible"; 0 of 951 look-alikes "recalled". The rules now
 find a model code in 4,868 of the 10,144 notices (`scripts/measure.ts`).
 
-### 2026-12-29 - d258f1d
+### 2026-12-29 - ee60938
 A check can now be kept. "Keep watching this" saves the item to a list with no
 account, and the list shows what matches each thing, live (`convex/watch.ts`,
 `src/Watching.tsx`). Every notice the feed saves queues a job, in the same
@@ -63,5 +63,11 @@ match, and loading that day's notices from the feed put a "recalled" alert on
 the open page with no reload. The public check is now limited per device and
 overall by the rate-limiter component; of sixteen checks sent at once from one
 device, ten passed and six were refused (`convex/limits.ts`, `convex/check.ts`).
+A shop or daycare can now check a batch of things and finish to get a record:
+each line is checked and written in one transaction, finishing closes the check
+for good, and anyone with the record's address can read it without learning
+whose it is (`convex/shelf.ts`, `src/Shelf.tsx`, `src/Record.tsx`). Run in the
+browser: three things gave recalled, possible and no match, and the record showed
+the same three lines. Not checked: a phone-width screen and the printed page.
 Convex features: registered components, scheduled jobs through a workpool,
 realtime queries.
