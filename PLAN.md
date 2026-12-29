@@ -32,8 +32,8 @@ A model may suggest candidates. Only code can say "Recalled".
 ## Scope for week 3
 
 - **In:** consumer products.
-- **On hold, your decision:** vehicles. Checked December 29: the public VIN decoder names a 2019 truck "Silverado", and the public recall service lists nothing under that name but 10 recall campaigns under "Silverado 1500". A plain lookup would answer "no match" for a truck with 10 recalls. The service that checks one VIN against open recalls is not in the public API. Vehicles would have to answer "possible" at best and let the person pick the model from a list, which is about a day of work.
-- **Out:** food recalls, the "find a dealer" feature, anything that submits a form without the user pressing the button.
+- **Out, decided December 29:** vehicles. The public VIN decoder names a 2019 truck "Silverado", and the public recall service lists nothing under that name but 10 recall campaigns under "Silverado 1500", so a plain lookup would answer "no match" for a truck with 10 recalls. The service that checks one VIN against open recalls is not in the public API.
+- **Out:** food recalls, the "find a dealer" feature, the Calendar booking for a car repair, anything that submits a form without the user pressing the button.
 
 ## Partners and what each one does
 
@@ -45,7 +45,7 @@ A model may suggest candidates. Only code can say "Recalled".
 | Hedra | Vision model reads the model code off a label photo; speech model voices alerts | The person confirms the code that was read |
 | Firecrawl | Scans a shop's catalogue; reads the remedy from the notice | None |
 | WorkOS | Shop and daycare accounts, staff roles | Audit-trail product not yet checked; the log itself lives in Convex |
-| Composio | Gmail order confirmations, Google Sheets inventory, Calendar for the free car repair | None |
+| Composio | Gmail order confirmations, Google Sheets inventory | None |
 | Photon | Alerts and checks by text | Channels available on the free credit not yet checked |
 | Mastra | Agent that turns speech, emails and listings into brand, model and date, and asks for the label when needed | Dropped if it reduces to a single model call |
 | Anchor Browser | Fills the maker's remedy form and stops before submit | Dropped with its feature if unreliable |
