@@ -89,6 +89,45 @@ export default defineSchema({
     .index("by_item_recall", ["itemId", "recallId"])
     .index("by_recall", ["recallId"]),
 
+  // A shelf check: a shop or daycare checks a batch of things in one sitting
+  // and closes it to get a dated record. Once closed it is never changed.
+  shelves: defineTable({
+    owner: v.string(),
+    title: v.string(),
+    startedAt: v.number(),
+    closedAt: v.optional(v.number()),
+    // The public id of the record, made when the check is closed.
+    record: v.optional(v.string()),
+    // What the recall list covered when the check was closed.
+    listNewest: v.optional(v.string()),
+    listCheckedAt: v.optional(v.number()),
+    rules: v.optional(v.number()),
+    recalled: v.number(),
+    possible: v.number(),
+    noMatch: v.number(),
+  })
+    .index("by_owner", ["owner"])
+    .index("by_record", ["record"]),
+
+  shelfLines: defineTable({
+    shelfId: v.id("shelves"),
+    name: v.string(),
+    code: v.optional(v.string()),
+    answer,
+    why: v.string(),
+    // The notices behind the answer, best first.
+    notices: v.array(
+      v.object({
+        number: v.string(),
+        date: v.string(),
+        title: v.string(),
+        url: v.string(),
+        answer: v.union(v.literal("recalled"), v.literal("possible")),
+      }),
+    ),
+    at: v.number(),
+  }).index("by_shelf", ["shelfId"]),
+
   // One row per feed check, so the app can say when it last looked.
   feedRuns: defineTable({
     source: v.literal("cpsc"),

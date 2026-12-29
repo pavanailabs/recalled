@@ -20,7 +20,7 @@ import { MAX_CODES } from "./recalls";
 const MAX_ITEMS = 200;
 
 /** A list's key is a long random id from the browser. Anything else is refused. */
-function listKey(list: string): string {
+export function listKey(list: string): string {
   if (!/^[A-Za-z0-9-]{20,64}$/.test(list)) {
     throw new ConvexError({ kind: "bad_list" as const });
   }

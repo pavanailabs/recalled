@@ -18,6 +18,9 @@ export const limits = new RateLimiter(components.rateLimiter, {
   checkEveryone: { kind: "fixed window", rate: 600, period: MINUTE },
   // Adding to one watch list.
   addToList: { kind: "token bucket", rate: 30, period: MINUTE, capacity: 15 },
+  // Lines on one list's shelf checks. A person at a shelf is quick, so this
+  // is looser than the public check.
+  shelfLine: { kind: "token bucket", rate: 60, period: MINUTE, capacity: 30 },
 });
 
 /** A browser's made-up id, or one shared bucket for anything else. */

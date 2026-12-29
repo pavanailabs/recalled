@@ -15,6 +15,7 @@ import type * as limits from "../limits.js";
 import type * as match from "../match.js";
 import type * as pools from "../pools.js";
 import type * as recalls from "../recalls.js";
+import type * as shelf from "../shelf.js";
 import type * as watch from "../watch.js";
 
 import type {
@@ -31,6 +32,7 @@ declare const fullApi: ApiFromModules<{
   match: typeof match;
   pools: typeof pools;
   recalls: typeof recalls;
+  shelf: typeof shelf;
   watch: typeof watch;
 }>;
 
