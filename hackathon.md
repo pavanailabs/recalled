@@ -2,22 +2,22 @@
 
 - **Project:** Recalled
 - **Event:** Build Break
-- **What it does:** Tells you whether a consumer product has been recalled in the United States: type what it is and the model code on its label, and it answers "recalled", "possible" or "no match" from the official recall notices, with the notice, its photos and what to do.
+- **What it does:** Tells you whether a consumer product has been recalled in the United States: type what it is and the model code on its label, and it answers "recalled", "possible" or "no match" from the official recall notices, with the notice, its photos and what to do. It can keep watching the item and alert you when a later notice matches it.
 - **Live app:** not deployed
 - **Repo:** private
 - **Frontend:** not deployed
 - **Convex deployment:** not deployed
-- **Components:** none
+- **Components:** @convex-dev/rate-limiter, @convex-dev/workpool
 - **Partner stack:** convex
 - **Convex features:** schema, tables, indexes, full-text search, queries, mutations, actions, crons, scheduled functions, realtime queries
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-29T07:13:21Z
-- **Last updated:** 2026-12-29T07:32:13Z
+- **Last updated:** 2026-12-29T07:40:25Z
 
 ## Partner evidence
 
-- **Convex:** stores every recall notice and the model codes found in it, checks an item against them inside one mutation and writes each check down, loads the feed by action a year at a time through the scheduler, re-reads it daily by cron, and searches notice names with a full-text index. The page reads the feed's status from a live query (`convex/schema.ts`, `convex/recalls.ts`, `convex/check.ts`, `convex/feeds.ts`, `convex/crons.ts`, `src/App.tsx`)
+- **Convex:** stores every recall notice and the model codes found in it, checks an item against them inside one mutation and writes each check down, loads the feed by action a year at a time through the scheduler, re-reads it daily by cron, and searches notice names with a full-text index. Watched items and their alerts are live queries; each saved notice queues a matching job in its own transaction, run through the workpool component, and the rate-limiter component caps the public check (`convex/schema.ts`, `convex/recalls.ts`, `convex/check.ts`, `convex/match.ts`, `convex/watch.ts`, `convex/feeds.ts`, `convex/crons.ts`, `convex/convex.config.ts`, `convex/limits.ts`, `convex/pools.ts`, `src/App.tsx`, `src/Watching.tsx`)
 
 ## Log
 
@@ -51,3 +51,17 @@ which version of the rules read it, and loading the feed again re-read all
 on 1,000 real items: 1,000 "recalled" with the maker named; with no maker named,
 817 "recalled" and 183 "possible"; 0 of 951 look-alikes "recalled". The rules now
 find a model code in 4,868 of the 10,144 notices (`scripts/measure.ts`).
+
+### 2026-12-29 - d258f1d
+A check can now be kept. "Keep watching this" saves the item to a list with no
+account, and the list shows what matches each thing, live (`convex/watch.ts`,
+`src/Watching.tsx`). Every notice the feed saves queues a job, in the same
+transaction, that matches it against the watched items; the jobs run four at a
+time through the workpool component (`convex/recalls.ts`, `convex/pools.ts`).
+Run locally: with one real notice removed, the item was saved as a possible
+match, and loading that day's notices from the feed put a "recalled" alert on
+the open page with no reload. The public check is now limited per device and
+overall by the rate-limiter component; of sixteen checks sent at once from one
+device, ten passed and six were refused (`convex/limits.ts`, `convex/check.ts`).
+Convex features: registered components, scheduled jobs through a workpool,
+realtime queries.
