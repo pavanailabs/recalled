@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQuery } from "convex/react";
+import { ConvexError } from "convex/values";
 import { api } from "../convex/_generated/api";
 
 type Outcome = Awaited<ReturnType<ReturnType<typeof useMutation<typeof api.check.item>>>>;
@@ -32,6 +33,21 @@ function day(ms: number) {
   });
 }
 
+// A made-up id for this browser. It is sent with each check so the server can
+// slow down one stuck page. It is not an account and names nobody.
+function deviceId(): string {
+  try {
+    let id = localStorage.getItem("recalled-device");
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem("recalled-device", id);
+    }
+    return id;
+  } catch {
+    return "";
+  }
+}
+
 export default function App() {
   const check = useMutation(api.check.item);
   const status = useQuery(api.recalls.status);
@@ -45,10 +61,15 @@ export default function App() {
     setBusy(true);
     setError("");
     try {
-      setOutcome(await check({ name: n, code: c || undefined }));
-    } catch {
+      setOutcome(await check({ name: n, code: c || undefined, device: deviceId() }));
+    } catch (err) {
       setOutcome(null);
-      setError("That check did not go through. Try again.");
+      const data = err instanceof ConvexError ? (err.data as { kind?: string; seconds?: number }) : null;
+      setError(
+        data?.kind === "slow_down"
+          ? `Too many checks at once. Try again in ${data.seconds ?? 5} seconds.`
+          : "That check did not go through. Try again.",
+      );
     } finally {
       setBusy(false);
     }

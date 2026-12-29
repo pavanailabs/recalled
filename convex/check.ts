@@ -1,7 +1,8 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { decide, normalizeCode, type Answer } from "../shared/codes";
+import { deviceKey, limits } from "./limits";
 import { MAX_CODES } from "./recalls";
 
 const RANK: Record<Answer, number> = { recalled: 0, possible: 1, no_match: 2 };
@@ -15,11 +16,29 @@ const RANK: Record<Answer, number> = { recalled: 0, possible: 1, no_match: 2 };
  * only a code written in the notice can make it "recalled".
  */
 export const item = mutation({
-  args: { name: v.string(), code: v.optional(v.string()) },
+  args: {
+    name: v.string(),
+    code: v.optional(v.string()),
+    // An id the browser makes up, used only to slow one device down.
+    device: v.optional(v.string()),
+  },
   handler: async (ctx, args) => {
     const name = args.name.trim().slice(0, 200);
     const code = args.code?.trim().slice(0, 60) || undefined;
     if (!name && !code) throw new Error("Say what the item is, or give its code.");
+
+    for (const [limit, key] of [
+      ["checkPerDevice", deviceKey(args.device)],
+      ["checkEveryone", undefined],
+    ] as const) {
+      const { ok, retryAfter } = await limits.limit(ctx, limit, { key });
+      if (!ok) {
+        throw new ConvexError({
+          kind: "slow_down" as const,
+          seconds: Math.max(1, Math.ceil(retryAfter / 1000)),
+        });
+      }
+    }
 
     const candidates = new Map<Id<"recalls">, Doc<"recalls">>();
 

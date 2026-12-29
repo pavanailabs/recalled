@@ -11,6 +11,7 @@
 import type * as check from "../check.js";
 import type * as crons from "../crons.js";
 import type * as feeds from "../feeds.js";
+import type * as limits from "../limits.js";
 import type * as recalls from "../recalls.js";
 
 import type {
@@ -23,6 +24,7 @@ declare const fullApi: ApiFromModules<{
   check: typeof check;
   crons: typeof crons;
   feeds: typeof feeds;
+  limits: typeof limits;
   recalls: typeof recalls;
 }>;
 
@@ -52,4 +54,6 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {};
+export declare const components: {
+  rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
+};

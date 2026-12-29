@@ -1,4 +1,6 @@
+import rateLimiter from "@convex-dev/rate-limiter/test";
 import { convexTest } from "convex-test";
+import { ConvexError } from "convex/values";
 import { describe, expect, test } from "vitest";
 import { api, internal } from "../convex/_generated/api";
 import schema from "../convex/schema";
@@ -24,6 +26,7 @@ const incoming = notices.map((r) => ({
 
 async function loaded() {
   const t = convexTest(schema, modules);
+  rateLimiter.register(t);
   await t.mutation(internal.recalls.upsertBatch, { recalls: incoming });
   return t;
 }
@@ -134,5 +137,35 @@ describe("checking an item", () => {
   test("an empty check is refused", async () => {
     const t = await loaded();
     await expect(t.mutation(api.check.item, { name: "  " })).rejects.toThrow();
+  });
+});
+
+describe("limits on checking", () => {
+  const blade = { name: "saw blade", code: "DWA11060" };
+
+  test("one device is slowed down after ten checks in a row", async () => {
+    const t = await loaded();
+    for (let i = 0; i < 10; i++) {
+      await t.mutation(api.check.item, { ...blade, device: "device-aaaa-1111" });
+    }
+    const eleventh = await t
+      .mutation(api.check.item, { ...blade, device: "device-aaaa-1111" })
+      .then(() => null, (err: unknown) => err);
+    expect(eleventh).toBeInstanceOf(ConvexError);
+    const data = (eleventh as ConvexError<{ kind: string; seconds: number }>).data;
+    expect(data.kind).toBe("slow_down");
+    expect(data.seconds).toBeGreaterThan(0);
+  });
+
+  test("a refused check is not written down, and another device still gets through", async () => {
+    const t = await loaded();
+    for (let i = 0; i < 10; i++) {
+      await t.mutation(api.check.item, { ...blade, device: "device-aaaa-1111" });
+    }
+    await t.mutation(api.check.item, { ...blade, device: "device-aaaa-1111" }).catch(() => null);
+    const other = await t.mutation(api.check.item, { ...blade, device: "device-bbbb-2222" });
+    expect(other.answer).toBe("recalled");
+    const written = await t.run(async (ctx) => ctx.db.query("checks").take(50));
+    expect(written.length).toBe(11);
   });
 });
