@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { decide, extractCodes, keyWords, normalizeCode } from "../shared/codes";
+import { brandOf, decide, extractCodes, keyWords, normalizeCode } from "../shared/codes";
 import notices from "./fixtures/notices.json";
 
 // Real notices from the public feed, saved on 29 December 2026.
@@ -53,6 +53,89 @@ describe("extractCodes on real notices", () => {
   });
 });
 
+// Sentences copied from notices that the hand-check of 29 December 2026 found
+// the first rules got wrong. The notice number is in each test's name.
+describe("extractCodes, mistakes found by reading notices", () => {
+  const found = (text: string) =>
+    extractCodes(text).map((c) => `${c.kind}:${c.raw}`);
+
+  test("the start and end of a code are parts, not codes (17017)", () => {
+    expect(
+      found(
+        "Model numbers starting with 3RC and ending in 3010S, 3020S, 3434, 5020 and 9010S are included in the recall.",
+      ),
+    ).toEqual(["part:3RC", "part:3010S", "part:3020S", "part:3434", "part:5020", "part:9010S"]);
+  });
+
+  test("a range of years in a table is not a code (26339)", () => {
+    expect(
+      found("Model No. Brush Description Distribution Dates 530-0024 19-Inch Grill Brush 2015-2026"),
+    ).toEqual(["model:530-0024"]);
+  });
+
+  test("a battery's rating is not a code (12219)", () => {
+    expect(
+      found(`The battery pack's model number "EN-EL15" and "7.0V 1900mAh 14Wh" are printed on the back.`),
+    ).toEqual(["model:EN-EL15"]);
+  });
+
+  test("a height range is not a code (26487)", () => {
+    expect(
+      found("The SIMBA models are designed for children between 110 and 160 cm tall."),
+    ).toEqual([]);
+  });
+
+  test("a product name with a digit is not a code (13745, 09231)", () => {
+    expect(found("the Black Edition, Ultegra and Ultegra Di2 bicycles. Model")).toEqual([]);
+    expect(found(`have a model number of 797300. A red "Step2" logo plate`)).toEqual([
+      "model:797300",
+    ]);
+  });
+
+  test("a phone number is not a code (88023)", () => {
+    expect(
+      found("(Schaper Model No. 61106) models sold. Call its toll-free number, 800-257-7728"),
+    ).toEqual(["model:61106"]);
+  });
+
+  test("a range of vehicle numbers is a serial, not a model (09713)", () => {
+    expect(
+      found("snowmobiles within the Vin number range of 103896 through 118441."),
+    ).toEqual(["serial:103896", "serial:118441"]);
+  });
+
+  test("a production date after the model is a date, not a model code (02069)", () => {
+    expect(
+      found("have the model number (#26224) and production date (09-01 or older) located"),
+    ).toEqual(["model:26224", "batch:09-01"]);
+  });
+
+  test("a size after the code is not a code (13173)", () => {
+    expect(found("printed with SKU number 417662, size 6-18M, fiber content")).toEqual([
+      "model:417662",
+    ]);
+  });
+});
+
+describe("decide with parts of codes", () => {
+  const cooker = {
+    nameText: "Sherwood Marketing Recalls 3 Squares Rice and Slow Cookers",
+    codes: extractCodes(
+      "Model numbers starting with 3RC and ending in 3010S, 3020S, 3434, 5020 and 9010S are included in the recall.",
+    ),
+  };
+
+  test("a code that fits the stated start is possible, never recalled", () => {
+    const d = decide({ name: "3 Squares rice cooker", code: "3RC-9010S" }, cooker);
+    expect(d.answer).toBe("possible");
+    expect(d.why).toContain("start or end with");
+  });
+
+  test("typing only the part is not recalled either", () => {
+    expect(decide({ name: "rice cooker", code: "9010S" }, cooker).answer).not.toBe("recalled");
+  });
+});
+
 describe("decide", () => {
   test("a matching code is recalled, however it is typed", () => {
     for (const code of ["CR-04-13", "cr0413", "CR 04 13"]) {
@@ -94,6 +177,42 @@ describe("decide", () => {
   test("an unrelated item is no match", () => {
     const d = decide({ name: "garden hose", code: "ZZ-999" }, facts("23775"));
     expect(d.answer).toBe("no_match");
+  });
+});
+
+// "1000" is a model of off-highway vehicle from Honda and from Polaris.
+describe("a short code and the maker", () => {
+  const text = "This recall involves model year 2016 through 2021 Pioneer 1000 vehicles. Model 1000 is printed on the frame.";
+  const honda = {
+    nameText: "Recreational Off-Highway Vehicles Recalled by American Honda Due to Crash Hazard American Honda Motor",
+    brandText: brandOf(
+      "Recreational Off-Highway Vehicles Recalled by American Honda Due to Crash Hazard",
+      ["American Honda Motor"],
+    ),
+    codes: extractCodes(text),
+  };
+
+  test("the company comes from the title, whichever way it is written", () => {
+    expect(brandOf("Polaris Recalls Ranger Vehicles Due to Fire Hazard", [])).toBe("Polaris");
+    expect(brandOf("Vacuum Cleaners Recalled by Sears", [])).toBe("Sears");
+    expect(brandOf("CPSC, Kawasaki Announce Recall of ATVs", [])).toBe("CPSC, Kawasaki");
+    expect(brandOf("Recall of Baby Walkers", [])).toBe("");
+  });
+
+  test("with the maker named, the short code is recalled", () => {
+    const d = decide({ name: "Honda Pioneer off-highway vehicle", code: "1000" }, honda);
+    expect(d.answer).toBe("recalled");
+  });
+
+  test("with no maker named, the short code is only possible", () => {
+    const d = decide({ name: "recreational off-highway vehicle", code: "1000" }, honda);
+    expect(d.answer).toBe("possible");
+    expect(d.why).toContain("Add the brand name");
+  });
+
+  test("another maker's name does not make it recalled", () => {
+    const d = decide({ name: "Polaris Ranger off-highway vehicle", code: "1000" }, honda);
+    expect(d.answer).toBe("possible");
   });
 });
 

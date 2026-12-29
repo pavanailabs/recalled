@@ -3,6 +3,7 @@ import { v } from "convex/values";
 
 export const codeKind = v.union(
   v.literal("model"),
+  v.literal("part"),
   v.literal("upc"),
   v.literal("serial"),
   v.literal("batch"),
@@ -26,11 +27,15 @@ export default defineSchema({
     description: v.string(),
     // Title, product names and makers in one string, for search and matching.
     nameText: v.string(),
+    // Who made or sold it, for telling makers apart when a code is short.
+    brandText: v.optional(v.string()),
     productNames: v.array(v.string()),
     hazard: v.string(),
     remedy: v.string(),
     remedyOptions: v.array(v.string()),
     images: v.array(v.object({ url: v.string(), caption: v.string() })),
+    // Which version of the code-finding rules read this notice.
+    rules: v.optional(v.number()),
     modelCodeCount: v.number(),
     // True when the notice lists more codes than we keep.
     codesCut: v.boolean(),

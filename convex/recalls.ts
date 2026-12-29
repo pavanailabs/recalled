@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { internalMutation, query } from "./_generated/server";
-import { extractCodes } from "../shared/codes";
+import { brandOf, extractCodes, RULES_VERSION } from "../shared/codes";
 
 // The most codes kept for one notice. A few notices list hundreds.
 export const MAX_CODES = 600;
@@ -71,7 +71,14 @@ export const upsertBatch = internalMutation({
           q.eq("source", "cpsc").eq("number", r.number),
         )
         .unique();
-      if (existing && existing.lastPublished === r.lastPublished) continue;
+      // Nothing to do unless the notice was edited or the rules have changed.
+      if (
+        existing &&
+        existing.lastPublished === r.lastPublished &&
+        existing.rules === RULES_VERSION
+      ) {
+        continue;
+      }
 
       const found = extractCodes(r.description);
       const kept = found.slice(0, MAX_CODES);
@@ -80,17 +87,20 @@ export const upsertBatch = internalMutation({
         source: "cpsc" as const,
         ...rest,
         nameText: [r.title, ...r.productNames, ...makers].join(" "),
+        brandText: brandOf(r.title, makers),
+        rules: RULES_VERSION,
         modelCodeCount: found.filter((c) => c.kind === "model").length,
         codesCut: found.length > kept.length,
       };
 
       let recallId;
       if (existing) {
-        recallId = existing._id;
-        await ctx.db.replace("recalls", recallId, doc);
+        const id = existing._id;
+        recallId = id;
+        await ctx.db.replace("recalls", id, doc);
         const old = await ctx.db
           .query("recallCodes")
-          .withIndex("by_recall", (q) => q.eq("recallId", recallId!))
+          .withIndex("by_recall", (q) => q.eq("recallId", id))
           .take(MAX_CODES);
         for (const c of old) await ctx.db.delete("recallCodes", c._id);
         changed++;

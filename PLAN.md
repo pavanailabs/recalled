@@ -24,7 +24,9 @@ A model may suggest candidates. Only code can say "Recalled".
 
 - The US product, vehicle and food recall services all answer without a key.
 - The product feed has 10,144 recalls from 1973 to December 2026. Its structured model field is empty in every one, so model codes have to come from the description text.
-- A first plain-code pass found at least one code in 65% of recalls. The rest can only ever be "Possible", which is why that answer exists.
+- The plain-code rules find at least one model code in 48% of recalls (4,868 of 10,144, measured by `npm run measure` on December 29). The rest can only ever be "Possible", which is why that answer exists. An earlier quick count of 65% also counted serial and lot numbers.
+- Read by hand on December 29: in a fresh sample of 50 notices with codes, 44 had every code right, 5 had at least one wrong code and 1 had a code cut short. In 40 notices with no code found, about 4 list a code the rules missed.
+- A short code such as "1000" is used by more than one maker, so it means "Recalled" only when the item's name also names the maker.
 - 8,519 recalls carry photos, which the "Possible" screen will show.
 
 ## Scope for week 3

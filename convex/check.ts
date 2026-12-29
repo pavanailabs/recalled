@@ -49,7 +49,10 @@ export const item = mutation({
         .query("recallCodes")
         .withIndex("by_recall", (q) => q.eq("recallId", r._id))
         .take(MAX_CODES);
-      const d = decide({ name, code }, { nameText: r.nameText, codes });
+      const d = decide(
+        { name, code },
+        { nameText: r.nameText, brandText: r.brandText, codes },
+      );
       if (d.answer === "no_match") continue;
       results.push({
         answer: d.answer,
@@ -82,11 +85,13 @@ export const item = mutation({
     results.sort(
       (a, b) =>
         RANK[a.answer] - RANK[b.answer] ||
+        // A notice that lists the code comes before one found by name alone.
+        Number(b.matchedCode !== null) - Number(a.matchedCode !== null) ||
         b.sharedWords.length - a.sharedWords.length ||
         b.recall.date.localeCompare(a.recall.date),
     );
     const top = results.slice(0, 5);
-    const overall = (top.length > 0 ? top[0].answer : "no_match") as Answer;
+    const overall: Answer = top.length > 0 ? top[0].answer : "no_match";
 
     const at = Date.now();
     await ctx.db.insert("checks", {

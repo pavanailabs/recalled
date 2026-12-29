@@ -8,6 +8,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import {
+  brandOf,
   decide,
   extractCodes,
   type FoundCode,
@@ -23,6 +24,7 @@ type Recall = {
   Description: string;
   Products: Array<{ Name: string }>;
   Manufacturers: Array<{ Name: string }>;
+  Importers?: Array<{ Name: string }>;
 };
 
 async function load(fresh: boolean): Promise<Recall[]> {
@@ -46,11 +48,18 @@ function seeded(seed: number) {
   };
 }
 
+// The same makers convex/feeds.ts keeps: manufacturers and importers.
+function makers(r: Recall): string[] {
+  return [...(r.Manufacturers ?? []), ...(r.Importers ?? [])]
+    .map((m) => (m.Name ?? "").trim())
+    .filter(Boolean);
+}
+
 function nameText(r: Recall): string {
   return [
     r.Title ?? "",
     ...(r.Products ?? []).map((p) => p.Name ?? ""),
-    ...(r.Manufacturers ?? []).map((m) => m.Name ?? ""),
+    ...makers(r),
   ].join(" ");
 }
 
@@ -84,6 +93,7 @@ const sampleSize = sampleAt === -1 ? 0 : Number(args[sampleAt + 1] ?? 40);
 const facts = recalls.map((r) => ({
   r,
   nameText: nameText(r),
+  brandText: brandOf(r.Title ?? "", makers(r)),
   codes: extractCodes(r.Description ?? ""),
 }));
 const modelOf = (codes: FoundCode[]) => codes.filter((c) => c.kind === "model");
@@ -125,17 +135,27 @@ console.log(`  codes not found word for word at their position: ${offsetErrors}`
 //    and one of its codes retyped the way a person might.
 const rand = seeded(20261229);
 const pool = withModel.slice().sort(() => rand() - 0.5).slice(0, 1000);
+//    Twice: once named the way the notice names the product ("Snowmobiles"),
+//    once with the maker in front, as a person reading a label would say it.
+const plainName = (r: Recall) => r.Products?.[0]?.Name || r.Title;
+const makerName = (f: { r: Recall; brandText: string }) =>
+  `${f.brandText} ${plainName(f.r)}`;
 let shouldHit = 0;
 let didHit = 0;
+let didHitNamed = 0;
+let wrongWay = 0;
 const missed: string[] = [];
 pool.forEach((f, n) => {
   const codes = modelOf(f.codes);
   const code = codes[Math.floor(rand() * codes.length)];
-  const item = { name: f.r.Products?.[0]?.Name || f.r.Title, code: retype(code.raw, n) };
+  const typed = retype(code.raw, n);
   shouldHit++;
-  const d = decide(item, f);
+  const d = decide({ name: plainName(f.r), code: typed }, f);
   if (d.answer === "recalled") didHit++;
-  else if (missed.length < 5) missed.push(`${item.name} / ${item.code} -> ${d.answer}`);
+  else if (d.answer === "no_match") wrongWay++;
+  const named = decide({ name: makerName(f), code: typed }, f);
+  if (named.answer === "recalled") didHitNamed++;
+  else if (missed.length < 5) missed.push(`${makerName(f)} / ${typed} -> ${named.answer}`);
 });
 
 // 4. Look-alikes that must NOT come back "recalled": the same product name
@@ -170,7 +190,7 @@ const crossShown: string[] = [];
 for (const f of pool.slice(0, 300)) {
   const codes = modelOf(f.codes);
   const code = codes[0];
-  const item = { name: f.r.Products?.[0]?.Name || f.r.Title, code: code.raw };
+  const item = { name: makerName(f), code: code.raw };
   const others = byCode.get(code.norm) ?? new Set<number>();
   for (const i of others) {
     if (facts[i] === f) continue;
@@ -185,25 +205,63 @@ for (const f of pool.slice(0, 300)) {
 }
 
 console.log("\nTest set (fixed order, 1,000 notices that list a model code)");
-console.log(`  real item, code retyped: ${didHit} of ${shouldHit} came back "recalled"`);
+console.log(
+  `  real item, maker named, code retyped: ${didHitNamed} of ${shouldHit} came back "recalled"`,
+);
+console.log(
+  `  same items with no maker named: ${didHit} "recalled", ${shouldHit - didHit - wrongWay} "possible", ${wrongWay} "no match"`,
+);
 for (const m of missed) console.log(`    missed: ${m}`);
 console.log(
   `  look-alike, code one character off: ${falseAlarms} of ${lookAlikes} came back "recalled" (should be 0); ${lookAlikePossible} came back "possible"`,
 );
 for (const a of alarms) console.log(`    false alarm: ${a}`);
 console.log(
-  `  real code against other notices that list the same code: ${crossAlarms} of ${crossChecks} also said "recalled"`,
+  `  real code, maker named, against other notices that list the same code: ${crossAlarms} of ${crossChecks} also said "recalled"`,
 );
 for (const c of crossShown) console.log(`    both: ${c}`);
 
-// 6. Notices to read by hand: does each code really belong to the product?
+// 6. Notices to read by hand. Its own fixed order, so the sample does not
+//    change when the tests above do.
+//      --sample 40 --with-codes     is each code really a model code?
+//      --sample 40 --without-codes  did we miss codes the notice lists?
 if (sampleSize > 0) {
-  const pick = facts.slice().sort(() => rand() - 0.5).slice(0, sampleSize);
+  const want = args.includes("--with-codes")
+    ? true
+    : args.includes("--without-codes")
+      ? false
+      : null;
+  const seedAt = args.indexOf("--seed");
+  const order = seeded(seedAt === -1 ? 7 : Number(args[seedAt + 1]));
+  const pick = facts
+    .filter((f) => want === null || modelOf(f.codes).length > 0 === want)
+    .map((f) => [order(), f] as const)
+    .sort((a, b) => a[0] - b[0])
+    .slice(0, sampleSize)
+    .map((x) => x[1]);
   console.log(`\nHand-check sample (${sampleSize} notices, fixed order)`);
   for (const f of pick) {
-    console.log(`\n#${f.r.RecallNumber} ${f.r.RecallDate?.slice(0, 10)} ${f.r.Title}`);
-    console.log(`  codes: ${f.codes.map((c) => `${c.kind}:${c.raw}`).join(" | ") || "(none)"}`);
-    console.log(`  text: ${(f.r.Description ?? "").replace(/\s+/g, " ").slice(0, 520)}`);
+    const text = (f.r.Description ?? "").replace(/\s/g, " ");
+    console.log(`\n#${f.r.RecallNumber} ${f.r.RecallDate?.slice(0, 10)} ${f.r.Title.slice(0, 90)}`);
+    if (want === false) {
+      // Show anything that looks like a code, to judge whether we missed one.
+      const like = [...text.matchAll(/\b(?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9][A-Z0-9-]{3,}\b/g)];
+      if (like.length === 0) console.log("  (nothing that looks like a code)");
+      for (const m of like.slice(0, 2)) {
+        const at = m.index ?? 0;
+        console.log(`  ...${text.slice(Math.max(0, at - 90), at)}[[${m[0]}]]${text.slice(at + m[0].length, at + m[0].length + 40)}...`);
+      }
+      const others = f.codes.filter((c) => c.kind !== "model");
+      if (others.length) console.log(`  other kinds found: ${others.slice(0, 5).map((c) => c.kind + ":" + c.raw).join(" | ")}`);
+      continue;
+    }
+    const models = modelOf(f.codes);
+    for (const c of models.slice(0, 8)) {
+      const before = text.slice(Math.max(0, c.start - 70), c.start);
+      const after = text.slice(c.end, c.end + 40);
+      console.log(`  ${c.weak ? "weak" : "    "} ...${before}[[${c.raw}]]${after}...`);
+    }
+    if (models.length > 8) console.log(`  (+${models.length - 8} more codes)`);
   }
 }
 

@@ -15,6 +15,10 @@ export default defineConfig([
       "postcss.config.js",
       "tailwind.config.js",
       "vite.config.ts",
+      "vitest.config.ts",
+      // Run by vitest and node, outside the app's TypeScript projects.
+      "tests",
+      "scripts",
     ],
   },
   {

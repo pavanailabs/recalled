@@ -3,7 +3,13 @@
 //
 // Used by the Convex functions, the browser and the measuring script.
 
-export type CodeKind = "model" | "upc" | "serial" | "batch";
+// Raise this when the rules below change. Convex stores it with each notice
+// and finds a notice's codes again when its number is behind.
+export const RULES_VERSION = 3;
+
+// "part" is the start or end of a code, from notices that say "model numbers
+// beginning with AB12". It can never make an item "recalled" by itself.
+export type CodeKind = "model" | "part" | "upc" | "serial" | "batch";
 
 export type FoundCode = {
   /** The code exactly as it is written in the notice. */
@@ -33,18 +39,23 @@ export function normalizeCode(raw: string): string {
 }
 
 // A cue is the phrase a notice uses just before it lists codes.
-const CUES: Array<{ kind: CodeKind; re: RegExp }> = [
+// A cue with no kind ends the list before it and starts nothing.
+const CUES: Array<{ kind: CodeKind | null; re: RegExp }> = [
+  {
+    kind: null,
+    re: /\bsizes?\b/gi,
+  },
   {
     kind: "upc",
     re: /\bUPCs?(?:\s+(?:codes?|numbers?|nos?\.?))?/gi,
   },
   {
     kind: "serial",
-    re: /\bserial\s+(?:numbers?|nos?\.?|#)/gi,
+    re: /\b(?:serial|VIN|vehicle\s+identification)\s+(?:numbers?|nos?\.?|#)/gi,
   },
   {
     kind: "batch",
-    re: /\b(?:lot|batch|date|manufactur(?:e|ing))\s+(?:codes?|numbers?|nos?\.?|#)/gi,
+    re: /\b(?:lot|batch|date|manufactur(?:e|ing))\s+(?:codes?|numbers?|nos?\.?|#)|\b(?:production|manufactur(?:e|ing)|manufactured)\s+dates?\b|\bdates?\s+of\s+(?:manufacture|production)\b/gi,
   },
   {
     kind: "model",
@@ -66,6 +77,13 @@ const UNITS = new Set([
   "models", "styles", "different",
 ]);
 
+const RANGE_THEN_UNIT =
+  /^\s*(?:and|to|through|-|–)\s*\d+(?:\.\d+)?\s*(?:cm|mm|inch|inches|in\.|feet|ft|lbs?|pounds|kg|oz|ounces|years|months|volts?|watts?|amps?|amperes?)\b/i;
+
+// Words that say the codes after them are only the start or end of a code.
+const PART_WORDS =
+  /\b(?:start(?:s|ing)?\s+with|begin(?:s|ning)?(?:\s+with)?|end(?:s|ing)?\s+(?:in|with)|prefix(?:es)?|suffix(?:es)?|series)\b/i;
+
 const MONTHS =
   /^(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*$/i;
 
@@ -81,6 +99,26 @@ function looksLikeCode(tok: string, before: string, after: string): boolean {
   if (/^\d+(st|nd|rd|th)$/i.test(tok)) return false;
   // A plain decimal such as "19.4" is a measurement.
   if (/^\d+\.\d+$/.test(tok)) return false;
+  // A range of years: "2015-2026".
+  if (/^(19|20)\d\d[-/](19|20)?\d\d$/.test(tok)) return false;
+  // A number glued to a unit of power, charge or size: "14Wh", "1900mAh".
+  if (/^\d+(\.\d+)?(wh|mah|hz|khz|mhz|gb|mb|kg|cc|rpm|psi|btu|mph)$/i.test(tok)) {
+    return false;
+  }
+  // The tail of a quantity written with a comma: the "533" in "1,533".
+  if (/^\d{3}$/.test(tok) && /\d,$/.test(before)) return false;
+  // The first number of a measured range: "between 110 and 160 cm".
+  if (/^\d+$/.test(tok) && RANGE_THEN_UNIT.test(after)) return false;
+  // A short word with a digit in it is a product name: "Di2". So is any token
+  // with three lower-case letters in a row: "Step2", "Teryx4".
+  if (norm.length < 5 && /[a-z]/.test(tok) && /[A-Z]/.test(tok)) return false;
+  if (/[a-z]{3,}/.test(tok)) return false;
+  // A range of sizes: "57.87-62.59".
+  if (/^\d+\.\d+[-/]\d+\.\d+$/.test(tok)) return false;
+  // Part of an email address.
+  if (/[@_]$/.test(before) || /^@/.test(after)) return false;
+  // A phone number: "800-257-7728".
+  if (/^(1-)?\d{3}[-.]\d{3}[-.]\d{4}$/.test(tok)) return false;
   // "1,200" style quantities arrive as "1" and "200" after the comma split,
   // and are followed by a unit or a plain word such as "units".
   const next = after.trimStart().split(/[\s,.;:)]/)[0]?.toLowerCase() ?? "";
@@ -104,7 +142,7 @@ function isWeak(norm: string): boolean {
  * notice itself, with its position, never a guess.
  */
 export function extractCodes(text: string): FoundCode[] {
-  type Cue = { kind: CodeKind; at: number; end: number };
+  type Cue = { kind: CodeKind | null; at: number; end: number };
   const cues: Cue[] = [];
   for (const { kind, re } of CUES) {
     re.lastIndex = 0;
@@ -125,6 +163,7 @@ export function extractCodes(text: string): FoundCode[] {
   const seen = new Set<string>();
   for (let i = 0; i < kept.length; i++) {
     const cue = kept[i];
+    if (cue.kind === null) continue;
     // Read from the cue to the end of its sentence, the next cue, or 320
     // characters, whichever comes first.
     let stop = Math.min(text.length, cue.end + 320);
@@ -132,6 +171,10 @@ export function extractCodes(text: string): FoundCode[] {
     const window = text.slice(cue.end, stop);
     const sentenceEnd = window.search(/[.!?]\s+(?=[A-Z][a-z])/);
     const body = sentenceEnd === -1 ? window : window.slice(0, sentenceEnd);
+    // "Model numbers starting with 3RC and ending in 3010S" lists parts of
+    // codes, not codes.
+    const kind: CodeKind =
+      cue.kind === "model" && PART_WORDS.test(body) ? "part" : cue.kind;
 
     TOKEN.lastIndex = 0;
     for (let m = TOKEN.exec(body); m; m = TOKEN.exec(body)) {
@@ -141,13 +184,13 @@ export function extractCodes(text: string): FoundCode[] {
       const after = text.slice(start + tok.length, start + tok.length + 24);
       if (!looksLikeCode(tok, before, after)) continue;
       const norm = normalizeCode(tok);
-      const key = cue.kind + ":" + norm;
+      const key = kind + ":" + norm;
       if (seen.has(key)) continue;
       seen.add(key);
       out.push({
         raw: tok,
         norm,
-        kind: cue.kind,
+        kind,
         start,
         end: start + tok.length,
         weak: isWeak(norm),
@@ -186,15 +229,46 @@ export type ItemAsked = {
 export type RecallFacts = {
   /** Title, product names and makers joined together. */
   nameText: string;
+  /** Who made or sold it: see `brandOf`. Empty when the notice does not say. */
+  brandText?: string;
   codes: FoundCode[];
 };
+
+const NOT_A_BRAND = new Set([
+  "cpsc", "announce", "announces", "voluntarily", "voluntary", "expands",
+  "additional", "incidents", "prompt", "million", "about", "over", "more",
+  "than", "china", "usa", "america", "american", "international", "industries",
+  "company", "products", "group", "limited", "trading", "enterprises",
+  "manufacturing", "distribution", "stores", "brands", "global", "north",
+  "technology", "electronics", "shenzhen", "guangzhou", "import", "export",
+]);
+
+/**
+ * The words that name who made or sold a recalled product: the makers the
+ * notice lists, and the company its title names. Titles come two ways:
+ * "Polaris Recalls ..." and "Vacuum Cleaners Recalled by Sears". In the second
+ * the words before "Recalled" are the product, so they are left out.
+ */
+export function brandOf(title: string, makers: string[]): string {
+  const active = title.match(
+    /^(.+?)\s+(?:recalls?|announces?|expands?|re-?announces?)\b/i,
+  );
+  const passive = title.match(/\brecalled\s+by\s+(.+?)(?:\s+due\b|;|$)/i);
+  const company = passive ? passive[1] : active ? active[1] : "";
+  return [...makers, company].join(" ").trim();
+}
+
+function brandWords(text: string | undefined): string[] {
+  return keyWords(text ?? "").filter((w) => !NOT_A_BRAND.has(w));
+}
 
 /**
  * Decides one item against one recall.
  *
  * "recalled" needs a code on the item that equals a code written in the
- * notice. A short or digits-only code also needs two words in common, because
- * unrelated products share short codes. A name alone is never enough.
+ * notice. A short or digits-only code also needs two words in common, one of
+ * them the maker's name, because different makers use the same short codes
+ * ("1000" is a Honda and a Polaris). A name alone is never enough.
  */
 export function decide(item: ItemAsked, recall: RecallFacts): Decision {
   const itemWords = keyWords(item.name);
@@ -209,9 +283,13 @@ export function decide(item: ItemAsked, recall: RecallFacts): Decision {
         )
       : undefined;
 
-  // A short code needs two identifying words in common: one generic word such
-  // as "electric" is shared by unrelated products.
-  if (hit && (!hit.weak || sharedWords.length >= 2)) {
+  // A short code needs two identifying words in common, and one of them has
+  // to be the maker when the notice names one: "electric" or "off-highway
+  // vehicle" is shared by unrelated products.
+  const brands = brandWords(recall.brandText);
+  const sameMaker =
+    brands.length === 0 || itemWords.some((w) => brands.includes(w));
+  if (hit && (!hit.weak || (sharedWords.length >= 2 && sameMaker))) {
     return {
       answer: "recalled",
       why: `The code ${hit.raw} is written in this recall notice.`,
@@ -222,8 +300,29 @@ export function decide(item: ItemAsked, recall: RecallFacts): Decision {
   if (hit) {
     return {
       answer: "possible",
-      why: `The code ${hit.raw} is in this notice, but it is a short code and nothing else about the item matches. Compare it with the photos.`,
+      why:
+        sharedWords.length >= 2
+          ? `The code ${hit.raw} is in this notice, but more than one maker uses a code that short. Add the brand name, or compare your item with the photos.`
+          : `The code ${hit.raw} is in this notice, but it is a short code and nothing else about the item matches. Compare it with the photos.`,
       matchedCode: hit,
+      sharedWords,
+    };
+  }
+  // The notice names only the start or end of its codes, and this one fits.
+  const part =
+    asked.length >= 4
+      ? recall.codes.find(
+          (c) =>
+            c.kind === "part" &&
+            c.norm.length >= 3 &&
+            (asked.startsWith(c.norm) || asked.endsWith(c.norm)),
+        )
+      : undefined;
+  if (part && sharedWords.length > 0) {
+    return {
+      answer: "possible",
+      why: `This notice covers codes that start or end with ${part.raw}, and yours does. Read the notice to see whether yours is included.`,
+      matchedCode: part,
       sharedWords,
     };
   }

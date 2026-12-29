@@ -73,6 +73,39 @@ describe("saving notices", () => {
   });
 });
 
+describe("when the rules change", () => {
+  test("a notice read by older rules gets its codes found again", async () => {
+    const t = await loaded();
+    // Make one notice look as if older rules had read it, and had found a
+    // code the present rules would not.
+    await t.run(async (ctx) => {
+      const crib = await ctx.db
+        .query("recalls")
+        .withIndex("by_source_number", (q) => q.eq("source", "cpsc").eq("number", "23775"))
+        .unique();
+      await ctx.db.patch("recalls", crib!._id, { rules: 1 });
+      await ctx.db.insert("recallCodes", {
+        recallId: crib!._id,
+        norm: "STALE1",
+        raw: "STALE-1",
+        kind: "model",
+        start: 0,
+        end: 7,
+        weak: false,
+      });
+    });
+    const out = await t.mutation(internal.recalls.upsertBatch, { recalls: incoming });
+    expect(out).toEqual({ added: 0, changed: 1 });
+    const stale = await t.run(async (ctx) =>
+      ctx.db
+        .query("recallCodes")
+        .withIndex("by_norm", (q) => q.eq("norm", "STALE1"))
+        .take(5),
+    );
+    expect(stale).toEqual([]);
+  });
+});
+
 describe("checking an item", () => {
   test("a code on the label finds its notice, with no name given", async () => {
     const t = await loaded();
