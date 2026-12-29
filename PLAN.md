@@ -31,7 +31,8 @@ A model may suggest candidates. Only code can say "Recalled".
 
 ## Scope for week 3
 
-- **In:** consumer products and vehicles.
+- **In:** consumer products.
+- **On hold, your decision:** vehicles. Checked December 29: the public VIN decoder names a 2019 truck "Silverado", and the public recall service lists nothing under that name but 10 recall campaigns under "Silverado 1500". A plain lookup would answer "no match" for a truck with 10 recalls. The service that checks one VIN against open recalls is not in the public API. Vehicles would have to answer "possible" at best and let the person pick the model from a list, which is about a day of work.
 - **Out:** food recalls, the "find a dealer" feature, anything that submits a form without the user pressing the button.
 
 ## Partners and what each one does
@@ -56,7 +57,7 @@ A partner goes in `hackathon.md` only after its code has run against the live se
 
 | When | Step | Needs keys |
 |---|---|---|
-| Dec 29 to 30 | 0. Project setup, Build Break skill. 1. Core: schema, feed load, code extraction, matcher, measured test, first screen, on a local backend | No |
+| Dec 29 to 30 | 0. Project setup, Build Break skill. 1. Core: schema, feed load, code extraction, matcher, measured test, first screen, on a local backend. Done December 29, with the watch list, live alerts and rate limit from step 3 | No |
 | Dec 31 | 2. Voice in, label photo, remedy text, Sentry monitors and tracing | AssemblyAI, Hedra, Firecrawl, Sentry |
 | Jan 1 | 3. Accounts and roles, shelf check with certificate, compliance log, alert workflow | WorkOS |
 | Jan 2 | 4. Gmail and Sheets, text channel, the agent, catalogue scan | Composio, Photon, an LLM key or Hedra |
@@ -76,7 +77,7 @@ A partner goes in `hackathon.md` only after its code has run against the live se
 
 - Create the partner accounts and put each key into Convex yourself. Keys are never pasted into chat or files.
 - Approve anything public or paid: the GitHub repo, the live deployment, extra Sentry monitors (about $0.78 to $1.00 each a month), any Hedra wallet top-up.
-- Say when to commit. The build log is written from real commits.
+- Commits and pushes to the private repo happen after each finished step, as agreed on December 29. Making the repo public is still yours to do.
 - Publish the post and press submit.
 
 ## Costs
