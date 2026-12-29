@@ -12,7 +12,10 @@ import type * as check from "../check.js";
 import type * as crons from "../crons.js";
 import type * as feeds from "../feeds.js";
 import type * as limits from "../limits.js";
+import type * as match from "../match.js";
+import type * as pools from "../pools.js";
 import type * as recalls from "../recalls.js";
+import type * as watch from "../watch.js";
 
 import type {
   ApiFromModules,
@@ -25,7 +28,10 @@ declare const fullApi: ApiFromModules<{
   crons: typeof crons;
   feeds: typeof feeds;
   limits: typeof limits;
+  match: typeof match;
+  pools: typeof pools;
   recalls: typeof recalls;
+  watch: typeof watch;
 }>;
 
 /**
@@ -56,4 +62,5 @@ export declare const internal: FilterApi<
 
 export declare const components: {
   rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
+  matchPool: import("@convex-dev/workpool/_generated/component.js").ComponentApi<"matchPool">;
 };

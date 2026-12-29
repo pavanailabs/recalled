@@ -1,0 +1,314 @@
+import { ConvexError, v } from "convex/values";
+import type { Doc, Id } from "./_generated/dataModel";
+import {
+  internalMutation,
+  mutation,
+  query,
+  type MutationCtx,
+} from "./_generated/server";
+import {
+  decide,
+  keyWords,
+  normalizeCode,
+  type Decision,
+  type FoundCode,
+} from "../shared/codes";
+import { limits } from "./limits";
+import { matchItem } from "./match";
+import { MAX_CODES } from "./recalls";
+
+const MAX_ITEMS = 200;
+
+/** A list's key is a long random id from the browser. Anything else is refused. */
+function listKey(list: string): string {
+  if (!/^[A-Za-z0-9-]{20,64}$/.test(list)) {
+    throw new ConvexError({ kind: "bad_list" as const });
+  }
+  return list;
+}
+
+/**
+ * Is this match worth telling the person about? "Recalled" always is. A match
+ * by name alone is not, when the person gave a code and the notice lists whole
+ * codes: the two codes were compared and they differ.
+ */
+function worthTelling(
+  d: Pick<Decision, "answer"> & { matchedCode?: unknown },
+  itemHasCode: boolean,
+  noticeListsCodes: boolean,
+): boolean {
+  if (d.answer === "recalled") return true;
+  if (d.answer === "no_match") return false;
+  if (d.matchedCode) return true;
+  return !(itemHasCode && noticeListsCodes);
+}
+
+const listsWholeCodes = (codes: Array<Pick<FoundCode, "kind">>) =>
+  codes.some((c) => c.kind === "model" || c.kind === "upc");
+
+/** Adds a thing to a list and records what already matches it. */
+export const add = mutation({
+  args: { list: v.string(), name: v.string(), code: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const owner = listKey(args.list);
+    const name = args.name.trim().slice(0, 200);
+    const code = args.code?.trim().slice(0, 60) || undefined;
+    if (!name) throw new ConvexError({ kind: "need_name" as const });
+
+    for (const [limit, key] of [
+      ["addToList", owner],
+      ["checkEveryone", undefined],
+    ] as const) {
+      const { ok, retryAfter } = await limits.limit(ctx, limit, { key });
+      if (!ok) {
+        throw new ConvexError({
+          kind: "slow_down" as const,
+          seconds: Math.max(1, Math.ceil(retryAfter / 1000)),
+        });
+      }
+    }
+
+    const mine = await ctx.db
+      .query("items")
+      .withIndex("by_owner", (q) => q.eq("owner", owner))
+      .take(MAX_ITEMS);
+    const norm = code ? normalizeCode(code) : "";
+    const codeNorm = norm.length >= 3 ? norm : undefined;
+    const same = mine.find(
+      (i) =>
+        i.name.toLowerCase() === name.toLowerCase() && i.codeNorm === codeNorm,
+    );
+    if (same) return { itemId: same._id, already: true };
+    if (mine.length >= MAX_ITEMS) {
+      throw new ConvexError({ kind: "list_full" as const, most: MAX_ITEMS });
+    }
+
+    const now = Date.now();
+    const itemId = await ctx.db.insert("items", {
+      owner,
+      name,
+      code,
+      codeNorm,
+      addedAt: now,
+    });
+    const { top } = await matchItem(ctx, name, code);
+    for (const t of top) {
+      const listsCodes = t.recall.codesToLookFor.length > 0;
+      if (!worthTelling(t, codeNorm !== undefined, listsCodes)) continue;
+      await ctx.db.insert("alerts", {
+        owner,
+        itemId,
+        recallId: t.recallId,
+        answer: t.answer === "recalled" ? "recalled" : "possible",
+        why: t.why,
+        matchedCode: t.matchedCode?.raw,
+        source: "added",
+        foundAt: now,
+        // The person is looking at this result as they add the item.
+        seenAt: now,
+      });
+    }
+    return { itemId, already: false };
+  },
+});
+
+/** A list, with what matches each thing on it. Live: it changes as notices arrive. */
+export const mine = query({
+  args: { list: v.string() },
+  handler: async (ctx, args) => {
+    const owner = listKey(args.list);
+    const items = await ctx.db
+      .query("items")
+      .withIndex("by_owner", (q) => q.eq("owner", owner))
+      .take(MAX_ITEMS);
+    let unseen = 0;
+    const out = [];
+    for (const item of items) {
+      const alerts = await ctx.db
+        .query("alerts")
+        .withIndex("by_item_recall", (q) => q.eq("itemId", item._id))
+        .take(20);
+      const shown = [];
+      for (const a of alerts) {
+        if (a.dismissedAt) continue;
+        const r = await ctx.db.get("recalls", a.recallId);
+        if (!r) continue;
+        if (!a.seenAt) unseen++;
+        shown.push({
+          id: a._id,
+          answer: a.answer,
+          why: a.why,
+          source: a.source,
+          foundAt: a.foundAt,
+          seen: a.seenAt !== undefined,
+          recall: {
+            number: r.number,
+            date: r.date,
+            title: r.title,
+            url: r.url,
+            remedy: r.remedy,
+            image: r.images[0]?.url ?? null,
+          },
+        });
+      }
+      shown.sort(
+        (a, b) =>
+          Number(a.answer !== "recalled") - Number(b.answer !== "recalled") ||
+          b.foundAt - a.foundAt,
+      );
+      out.push({
+        id: item._id,
+        name: item.name,
+        code: item.code ?? null,
+        addedAt: item.addedAt,
+        alerts: shown,
+      });
+    }
+    out.sort((a, b) => b.addedAt - a.addedAt);
+    return { items: out, unseen };
+  },
+});
+
+async function ownAlert(ctx: MutationCtx, list: string, id: Id<"alerts">) {
+  const owner = listKey(list);
+  const alert = await ctx.db.get("alerts", id);
+  // The same answer whether it is missing or someone else's.
+  if (!alert || alert.owner !== owner) {
+    throw new ConvexError({ kind: "not_found" as const });
+  }
+  return alert;
+}
+
+/** The person has looked at their new alerts. */
+export const markSeen = mutation({
+  args: { list: v.string() },
+  handler: async (ctx, args) => {
+    const owner = listKey(args.list);
+    const alerts = await ctx.db
+      .query("alerts")
+      .withIndex("by_owner", (q) => q.eq("owner", owner))
+      .take(1000);
+    const now = Date.now();
+    let marked = 0;
+    for (const a of alerts) {
+      if (a.seenAt) continue;
+      await ctx.db.patch("alerts", a._id, { seenAt: now });
+      marked++;
+    }
+    return marked;
+  },
+});
+
+/** "This one is not mine": hide a match the person has ruled out. */
+export const dismiss = mutation({
+  args: { list: v.string(), alertId: v.id("alerts") },
+  handler: async (ctx, args) => {
+    const alert = await ownAlert(ctx, args.list, args.alertId);
+    const now = Date.now();
+    await ctx.db.patch("alerts", alert._id, {
+      dismissedAt: now,
+      seenAt: alert.seenAt ?? now,
+    });
+  },
+});
+
+/** Stops watching a thing and forgets what matched it. */
+export const remove = mutation({
+  args: { list: v.string(), itemId: v.id("items") },
+  handler: async (ctx, args) => {
+    const owner = listKey(args.list);
+    const item = await ctx.db.get("items", args.itemId);
+    if (!item || item.owner !== owner) {
+      throw new ConvexError({ kind: "not_found" as const });
+    }
+    const alerts = await ctx.db
+      .query("alerts")
+      .withIndex("by_item_recall", (q) => q.eq("itemId", item._id))
+      .take(500);
+    for (const a of alerts) await ctx.db.delete("alerts", a._id);
+    await ctx.db.delete("items", item._id);
+  },
+});
+
+/**
+ * Matches one notice against every watched item. Queued by `upsertBatch` for
+ * each notice it saves. Returns how many alerts it made or raised.
+ */
+export const matchNotice = internalMutation({
+  args: { recallId: v.id("recalls") },
+  handler: async (ctx, { recallId }): Promise<number> => {
+    const r = await ctx.db.get("recalls", recallId);
+    if (!r) return 0;
+    const codes = await ctx.db
+      .query("recallCodes")
+      .withIndex("by_recall", (q) => q.eq("recallId", recallId))
+      .take(MAX_CODES);
+    const facts = { nameText: r.nameText, brandText: r.brandText, codes };
+    const listsCodes = listsWholeCodes(codes);
+
+    // Watched items with a code the notice lists, then items with a close name.
+    const candidates = new Map<Id<"items">, Doc<"items">>();
+    for (const c of codes) {
+      if (c.kind !== "model" && c.kind !== "upc") continue;
+      if (candidates.size >= 300) break;
+      const same = await ctx.db
+        .query("items")
+        .withIndex("by_codeNorm", (q) => q.eq("codeNorm", c.norm))
+        .take(50);
+      for (const i of same) candidates.set(i._id, i);
+    }
+    const words = keyWords(
+      `${r.brandText ?? ""} ${r.productNames.join(" ")} ${r.title}`,
+    );
+    const asked = [...new Set(words)].slice(0, 16).join(" ");
+    if (asked) {
+      const close = await ctx.db
+        .query("items")
+        .withSearchIndex("search_name", (q) => q.search("name", asked))
+        .take(100);
+      for (const i of close) candidates.set(i._id, i);
+    }
+
+    const now = Date.now();
+    let told = 0;
+    for (const item of candidates.values()) {
+      const d = decide({ name: item.name, code: item.code }, facts);
+      if (!worthTelling(d, item.codeNorm !== undefined, listsCodes)) continue;
+      const answer = d.answer === "recalled" ? "recalled" : "possible";
+      const existing = await ctx.db
+        .query("alerts")
+        .withIndex("by_item_recall", (q) =>
+          q.eq("itemId", item._id).eq("recallId", recallId),
+        )
+        .unique();
+      if (!existing) {
+        await ctx.db.insert("alerts", {
+          owner: item.owner,
+          itemId: item._id,
+          recallId,
+          answer,
+          why: d.why,
+          matchedCode: d.matchedCode?.raw,
+          source: "feed",
+          foundAt: now,
+        });
+        told++;
+      } else if (existing.answer === "possible" && answer === "recalled") {
+        // An edited notice now lists this item's code. Tell the person again,
+        // even if they had put the earlier "possible" aside.
+        await ctx.db.replace("alerts", existing._id, {
+          owner: existing.owner,
+          itemId: existing.itemId,
+          recallId,
+          answer,
+          why: d.why,
+          matchedCode: d.matchedCode?.raw,
+          source: "feed",
+          foundAt: now,
+        });
+        told++;
+      }
+    }
+    return told;
+  },
+});

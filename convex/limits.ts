@@ -16,6 +16,8 @@ export const limits = new RateLimiter(components.rateLimiter, {
     capacity: 10,
   },
   checkEveryone: { kind: "fixed window", rate: 600, period: MINUTE },
+  // Adding to one watch list.
+  addToList: { kind: "token bucket", rate: 30, period: MINUTE, capacity: 15 },
 });
 
 /** A browser's made-up id, or one shared bucket for anything else. */

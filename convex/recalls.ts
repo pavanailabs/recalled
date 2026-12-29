@@ -1,5 +1,8 @@
 import { v } from "convex/values";
+import { internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
 import { internalMutation, query } from "./_generated/server";
+import { matchPool } from "./pools";
 import { brandOf, extractCodes, RULES_VERSION } from "../shared/codes";
 
 // The most codes kept for one notice. A few notices list hundreds.
@@ -61,9 +64,10 @@ export const finishRun = internalMutation({
  */
 export const upsertBatch = internalMutation({
   args: { recalls: v.array(incoming) },
-  handler: async (ctx, { recalls }) => {
+  handler: async (ctx, { recalls }): Promise<{ added: number; changed: number }> => {
     let added = 0;
     let changed = 0;
+    const written: Id<"recalls">[] = [];
     for (const r of recalls) {
       const existing = await ctx.db
         .query("recalls")
@@ -111,8 +115,48 @@ export const upsertBatch = internalMutation({
       for (const c of kept) {
         await ctx.db.insert("recallCodes", { recallId, ...c });
       }
+      written.push(recallId);
+    }
+    // Every notice saved here is matched against the things people are
+    // watching. The jobs are queued in this transaction, so a notice is never
+    // saved without its match being on the way.
+    if (written.length > 0 && (await ctx.db.query("items").first())) {
+      for (const recallId of written) {
+        await matchPool.enqueueMutation(ctx, internal.watch.matchNotice, {
+          recallId,
+        });
+      }
     }
     return { added, changed };
+  },
+});
+
+/**
+ * Forgets one notice, its codes and any alerts it raised, as if it had never
+ * been published. Used by `feeds.replay` to show a real notice arriving.
+ */
+export const forget = internalMutation({
+  args: { number: v.string() },
+  handler: async (ctx, { number }): Promise<string | null> => {
+    const r = await ctx.db
+      .query("recalls")
+      .withIndex("by_source_number", (q) =>
+        q.eq("source", "cpsc").eq("number", number),
+      )
+      .unique();
+    if (!r) return null;
+    const codes = await ctx.db
+      .query("recallCodes")
+      .withIndex("by_recall", (q) => q.eq("recallId", r._id))
+      .take(MAX_CODES);
+    for (const c of codes) await ctx.db.delete("recallCodes", c._id);
+    const alerts = await ctx.db
+      .query("alerts")
+      .withIndex("by_recall", (q) => q.eq("recallId", r._id))
+      .take(1000);
+    for (const a of alerts) await ctx.db.delete("alerts", a._id);
+    await ctx.db.delete("recalls", r._id);
+    return r.date;
   },
 });
 

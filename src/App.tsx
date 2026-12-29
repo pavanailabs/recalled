@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { api } from "../convex/_generated/api";
+import { KeepWatching, Watching } from "./Watching";
 
 type Outcome = Awaited<ReturnType<ReturnType<typeof useMutation<typeof api.check.item>>>>;
 type Result = Outcome["results"][number];
@@ -55,6 +56,8 @@ export default function App() {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
+  // What was asked for the result on screen, which may differ from the boxes.
+  const [asked, setAsked] = useState({ name: "", code: "" });
   const [error, setError] = useState("");
 
   async function run(n: string, c: string) {
@@ -62,6 +65,7 @@ export default function App() {
     setError("");
     try {
       setOutcome(await check({ name: n, code: c || undefined, device: deviceId() }));
+      setAsked({ name: n.trim(), code: c.trim() });
     } catch (err) {
       setOutcome(null);
       const data = err instanceof ConvexError ? (err.data as { kind?: string; seconds?: number }) : null;
@@ -158,11 +162,14 @@ export default function App() {
                 <p className="mt-1">The code you gave is written in a recall notice.</p>
               )}
             </div>
+            <KeepWatching key={`${asked.name}|${asked.code}|${outcome.checkedAt}`} name={asked.name} code={asked.code} />
             {outcome.results.map((r) => (
               <Notice key={r.recall.number} r={r} />
             ))}
           </section>
         )}
+
+        <Watching />
 
         <footer className="mt-10 border-t border-slate-300 pt-4 text-sm text-slate-600">
           {status === undefined

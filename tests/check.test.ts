@@ -1,4 +1,5 @@
 import rateLimiter from "@convex-dev/rate-limiter/test";
+import workpool from "@convex-dev/workpool/test";
 import { convexTest } from "convex-test";
 import { ConvexError } from "convex/values";
 import { describe, expect, test } from "vitest";
@@ -27,6 +28,7 @@ const incoming = notices.map((r) => ({
 async function loaded() {
   const t = convexTest(schema, modules);
   rateLimiter.register(t);
+  workpool.register(t, "matchPool");
   await t.mutation(internal.recalls.upsertBatch, { recalls: incoming });
   return t;
 }

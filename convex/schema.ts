@@ -57,6 +57,38 @@ export default defineSchema({
     .index("by_norm", ["norm"])
     .index("by_recall", ["recallId"]),
 
+  // A thing somebody asked us to keep watching. `owner` is the key of their
+  // list: a long random id their browser made, which works like a password
+  // for the list until accounts exist.
+  items: defineTable({
+    owner: v.string(),
+    name: v.string(),
+    code: v.optional(v.string()),
+    codeNorm: v.optional(v.string()),
+    addedAt: v.number(),
+  })
+    .index("by_owner", ["owner"])
+    .index("by_codeNorm", ["codeNorm"])
+    .searchIndex("search_name", { searchField: "name" }),
+
+  // A notice that matches a watched item. "added" means it was found when the
+  // item was added; "feed" means the notice was published or edited later.
+  alerts: defineTable({
+    owner: v.string(),
+    itemId: v.id("items"),
+    recallId: v.id("recalls"),
+    answer: v.union(v.literal("recalled"), v.literal("possible")),
+    why: v.string(),
+    matchedCode: v.optional(v.string()),
+    source: v.union(v.literal("added"), v.literal("feed")),
+    foundAt: v.number(),
+    seenAt: v.optional(v.number()),
+    dismissedAt: v.optional(v.number()),
+  })
+    .index("by_owner", ["owner"])
+    .index("by_item_recall", ["itemId", "recallId"])
+    .index("by_recall", ["recallId"]),
+
   // One row per feed check, so the app can say when it last looked.
   feedRuns: defineTable({
     source: v.literal("cpsc"),

@@ -122,3 +122,20 @@ export const backfill = internalAction({
     return { years: n };
   },
 });
+
+/**
+ * Shows a real notice arriving: forgets it, then reads its day from the feed
+ * again, so it is saved and matched exactly as a new notice is. Nothing about
+ * the notice is made up. Run by hand; the public cannot call it.
+ */
+export const replay = internalAction({
+  args: { number: v.string() },
+  handler: async (ctx, { number }): Promise<{ date: string | null }> => {
+    const date = await ctx.runMutation(internal.recalls.forget, { number });
+    if (!date) return { date: null };
+    await ctx.runAction(internal.feeds.load, {
+      query: `RecallDateStart=${date}&RecallDateEnd=${date}`,
+    });
+    return { date };
+  },
+});
