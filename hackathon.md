@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-29T07:13:21Z
-- **Last updated:** 2026-12-29T07:13:21Z
+- **Last updated:** 2026-12-29T07:32:13Z
 
 ## Partner evidence
 
@@ -36,3 +36,18 @@ tests the lookup, not whether every extracted code is right; about half the
 notices list no model code at all (`scripts/measure.ts`, `tests/`). Convex
 features: schema, indexes, full-text search, queries, mutations, actions, cron,
 scheduled functions, realtime query.
+
+### 2026-12-29 - 1cf7e21
+Read notices by hand against the codes the rules found, and fixed the rules. In a
+fresh sample of 50 notices, 44 had every code right, 5 had a wrong code and 1 had
+a code cut short; three of those mistakes were fixed afterwards. The rules no
+longer take year ranges, battery ratings, phone numbers or sizes for codes, and
+"model numbers starting with 3RC" is kept as part of a code, which can only ever
+answer "possible" (`shared/codes.ts`, `tests/codes.test.ts`). A short code such
+as "1000" belongs to more than one maker, so it now answers "recalled" only when
+the item's name names the maker too (`convex/check.ts`). Each notice records
+which version of the rules read it, and loading the feed again re-read all
+10,144 on the local backend (`convex/recalls.ts`, `convex/schema.ts`). Measured
+on 1,000 real items: 1,000 "recalled" with the maker named; with no maker named,
+817 "recalled" and 183 "possible"; 0 of 951 look-alikes "recalled". The rules now
+find a model code in 4,868 of the 10,144 notices (`scripts/measure.ts`).
