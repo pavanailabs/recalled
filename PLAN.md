@@ -82,7 +82,9 @@ A partner goes in `hackathon.md` only after its code has run against the live se
 
 ## Costs
 
-Expected $0 to $25. Checked so far: Convex Free plan, Sentry monitor prices, the public recall feeds. Not yet checked: Hedra, AssemblyAI, Firecrawl, WorkOS, Composio, Photon, Anchor Browser, Revyl.
+Expected $0 to $25. Checked so far: Convex Free plan, Sentry monitor prices, the public recall feeds, Hedra. Not yet checked: AssemblyAI, Firecrawl, WorkOS, Composio, Photon, Anchor Browser, Revyl.
+
+Hedra, from its public model list on December 29: a prepaid wallet in US dollars, separate from Studio subscription credits, which do not pay for API calls. Vision model `glm-5.3` costs $1.40 per million input tokens and $4.40 per million output; `glm-5.3-flash` costs $0.15 and $0.50. Speech model `elevenlabs-flash-v2` costs 10 cents per 2,000 characters. Estimate for the week: about $4, so $10 in the wallet is enough. Not checked: the smallest amount the wallet accepts, and how many tokens one photo counts as.
 
 ## Submission checklist
 
