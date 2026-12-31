@@ -185,11 +185,11 @@ function FromPage({ list }: { list: string }) {
   );
 }
 
-function PageState({ page }: { page: { url: string; state: string; dropped?: number } }) {
+function PageState({ page }: { page: { url: string; state: string; dropped?: number; unchecked?: number } }) {
   const host = new URL(page.url).hostname;
   return (
     <p role="status" className="mt-4 max-w-xl text-stone-700">
-      {page.state === "reading" && `Reading ${host}. Each product shows here as it is checked.`}
+      {page.state === "reading" && `Reading ${host}. This can take a minute or two. Each product shows here as it is checked.`}
       {page.state === "done" &&
         `Read from ${host}. Names and numbers are what the page prints; look at the label of anything that matches.`}
       {page.state === "empty" &&
@@ -197,6 +197,9 @@ function PageState({ page }: { page: { url: string; state: string; dropped?: num
       {page.state === "failed" && `${host} could not be read. Add things below instead.`}
       {page.state === "done" && (page.dropped ?? 0) > 0 && (
         <> {page.dropped} left out: repeats, or not printed on the page.</>
+      )}
+      {(page.unchecked ?? 0) > 0 && (
+        <strong> {page.unchecked} more on that page were not checked: one check takes 60.</strong>
       )}
     </p>
   );

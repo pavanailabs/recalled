@@ -17,11 +17,11 @@ Make each account, then run its command in your own terminal, in this folder. It
 | 1 | Sentry: new project, type React. Copy its DSN | `npx convex env set --deployment resolute-gazelle-790 SENTRY_DSN` | Free plan |
 | 2 | AssemblyAI | `npx convex env set --deployment resolute-gazelle-790 ASSEMBLYAI_API_KEY` | Free allowance, no card |
 | 3 | Firecrawl | `npx convex env set --deployment resolute-gazelle-790 FIRECRAWL_API_KEY` | 1,000 free credits a month, no card |
-| 4 | Hedra: API key from its developer console | `npx convex env set --deployment resolute-gazelle-790 HEDRA_API_KEY` | Prepaid wallet, about $10 |
 
-- [ ] In Sentry, add an uptime monitor for `https://resolute-gazelle-790.convex.site/api/health`
+- [x] In Sentry, an uptime monitor for `https://resolute-gazelle-790.convex.site/api/health`
 - [x] Sentry key set, December 31
 - [x] AssemblyAI key set and tested live, December 31
+- [x] Firecrawl key set and tested live, December 31
 - [x] Fire drill, December 31: `npx convex run --deployment resolute-gazelle-790 feeds:drill` sends one failed check, and an issue should appear in Sentry. Take a screenshot. The next daily check, 9:00 PM IST, clears it
 - [ ] Each one is run once on the live site, then added to `hackathon.md` and the README
 
@@ -41,7 +41,7 @@ Short, for X (under 280 characters with a link):
 
 > Is something in your home recalled? Recalled checks the model number on the label against every US product recall since 1973, then keeps watching.
 >
-> Built for Build Break with @convex, plus Sentry to catch a silent feed.
+> Built for Build Break with @convex, Sentry, AssemblyAI and Firecrawl.
 >
 > https://resolute-gazelle-790.convex.site
 
@@ -49,7 +49,7 @@ Long, for LinkedIn:
 
 > Is something in your home recalled? Recalled checks the exact model number on the label against every US product recall notice since 1973, and tells you when it is not sure. Then it keeps watching, because most recalls come after you buy.
 >
-> Built for Build Break with @convex. Sentry raises an alarm if the recall feed ever goes quiet. AssemblyAI lets you say the model number, Hedra reads it off a photo, and Firecrawl checks a shop's whole page.
+> Built for Build Break with @convex. Sentry raises an alarm if the recall feed ever goes quiet. AssemblyAI lets you say the model number, and Firecrawl checks everything on a shop's web page.
 >
 > https://resolute-gazelle-790.convex.site
 

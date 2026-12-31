@@ -13,7 +13,6 @@ import type * as crons from "../crons.js";
 import type * as features from "../features.js";
 import type * as feeds from "../feeds.js";
 import type * as http from "../http.js";
-import type * as label from "../label.js";
 import type * as limits from "../limits.js";
 import type * as listen from "../listen.js";
 import type * as match from "../match.js";
@@ -37,7 +36,6 @@ declare const fullApi: ApiFromModules<{
   features: typeof features;
   feeds: typeof feeds;
   http: typeof http;
-  label: typeof label;
   limits: typeof limits;
   listen: typeof listen;
   match: typeof match;

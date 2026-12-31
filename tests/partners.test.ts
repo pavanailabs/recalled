@@ -4,7 +4,6 @@ import { convexTest } from "convex-test";
 import { ConvexError } from "convex/values";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
-import { shapeLabel } from "../convex/label";
 import schema from "../convex/schema";
 import { parseDsn } from "../convex/sentry";
 import { onThePage, pageAddress } from "../convex/site";
@@ -79,12 +78,10 @@ describe("without a key", () => {
     const t = await loaded();
     expect(await t.query(api.features.on)).toEqual({
       voice: false,
-      photo: false,
       site: false,
       sentryDsn: null,
     });
     expect(await refusal(t.action(api.listen.hear, { audio: sound(), type: "audio/webm" }))).toBe("switched_off");
-    expect(await refusal(t.action(api.label.read, { image: sound(), type: "image/jpeg" }))).toBe("switched_off");
     expect(await refusal(t.mutation(api.site.start, { list: LIST, url: "shop.com" }))).toBe("switched_off");
     expect(calls).toEqual([]);
   });
@@ -146,29 +143,6 @@ describe("voice", () => {
   });
 });
 
-describe("label photo", () => {
-  test("the proposed numbers come back for the person to compare", async () => {
-    vi.stubEnv("HEDRA_API_KEY", "test-key");
-    partners({
-      "hedra.com": json({
-        choices: [{ message: { content: '{"brand":"Anker","product":"power bank","model_numbers":["A1263","a1263","N/A"]}' } }],
-        usage: { prompt_tokens: 900, completion_tokens: 40 },
-      }),
-    });
-    const t = await loaded();
-    const out = await t.action(api.label.read, { image: sound(), type: "image/jpeg" });
-    expect(out).toEqual({ name: "Anker power bank", codes: ["A1263"] });
-  });
-
-  test("an answer that is not JSON is a failure, not an empty label", () => {
-    expect(() => shapeLabel("I cannot see a label.")).toThrow();
-  });
-
-  test("a brand already in the product name is not said twice", () => {
-    expect(shapeLabel('{"brand":"Fitbit","product":"Fitbit Ionic","model_numbers":[]}').name).toBe("Fitbit Ionic");
-  });
-});
-
 describe("a shop's page", () => {
   const page = "# Used gear\n\n**Anker PowerCore 10000** Model A1263 $12\n\nBamboo cutting board $5\n\nFitbit Ionic FB503 $40";
 
@@ -185,9 +159,9 @@ describe("a shop's page", () => {
         page,
       ),
     ).toEqual([
-      { name: "Anker PowerCore 10000", code: "A1263" },
-      { name: "Bamboo cutting board", code: undefined },
-      { name: "Fitbit Ionic FB503", code: "FB503" },
+      { name: "Anker PowerCore 10000", code: "A1263", maker: "Anker" },
+      { name: "Bamboo cutting board", code: undefined, maker: undefined },
+      { name: "Fitbit Ionic FB503", code: "FB503", maker: undefined },
     ]);
   });
 
@@ -230,6 +204,52 @@ describe("a shop's page", () => {
       ["Anker PowerCore 10000", "recalled"],
       ["Bamboo cutting board", "no_match"],
     ]);
+  });
+
+  test("another maker's recall of a like thing is not brought up, but a matching number is", async () => {
+    vi.stubEnv("FIRECRAWL_API_KEY", "test-key");
+    partners({
+      "firecrawl.dev": json({
+        success: true,
+        data: {
+          markdown: "Mompush power bank $9. Anker power bank $8. Mompush charger A1263 $7.",
+          json: {
+            products: [
+              { name: "Mompush power bank", brand: "Mompush" },
+              { name: "Anker power bank", brand: "Anker" },
+              { name: "Mompush charger", brand: "Mompush", model_number: "A1263" },
+            ],
+          },
+        },
+      }),
+    });
+    const t = await loaded();
+    const shelfId = await t.mutation(api.site.start, { list: LIST, url: "shop.example.com" });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    const shelf = (await t.query(api.shelf.open, { list: LIST, shelfId }))!;
+    const answers = Object.fromEntries(shelf.lines.map((l) => [l.name, l.answer]));
+    expect(answers["Mompush power bank"]).toBe("no_match");
+    expect(answers["Anker power bank"]).toBe("possible");
+    expect(answers["Mompush charger"]).not.toBe("no_match");
+  });
+
+  test("a page with more products than one check takes says how many were left", async () => {
+    vi.stubEnv("FIRECRAWL_API_KEY", "test-key");
+    const names = Array.from({ length: 70 }, (_, i) => `Oak stool number ${i + 1}`);
+    partners({
+      "firecrawl.dev": json({
+        success: true,
+        data: { markdown: names.join(". "), json: { products: names.map((name) => ({ name })) } },
+      }),
+    });
+    const t = await loaded();
+    const shelfId = await t.mutation(api.site.start, { list: LIST, url: "shop.example.com" });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    const shelf = (await t.query(api.shelf.open, { list: LIST, shelfId }))!;
+    expect(shelf.lines).toHaveLength(60);
+    expect(shelf.page).toMatchObject({ dropped: 0, unchecked: 10 });
+    const { record } = await t.mutation(api.shelf.close, { list: LIST, shelfId });
+    expect((await t.query(api.shelf.record, { record }))?.unchecked).toBe(10);
   });
 
   test("a read that dies does not leave the shelf stuck", async () => {

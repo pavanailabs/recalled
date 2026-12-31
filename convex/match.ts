@@ -1,6 +1,7 @@
 import type { Doc, Id } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server";
 import {
+  brandWords,
   decide,
   keyWords,
   normalizeCode,
@@ -25,11 +26,15 @@ const fit = (d: Decision) =>
  * the answer for each, and only a code written in the notice can make it
  * "recalled". Everything up to that point reads the light `recallNames` rows;
  * only the five notices shown are opened.
+ *
+ * `maker` is for a list that prints the maker beside each thing. A notice that
+ * never mentions that maker is then left out, unless it lists the code.
  */
 export async function matchItem(
   ctx: QueryCtx,
   name: string,
   code: string | undefined,
+  maker?: string,
 ) {
   const rows = new Map<Id<"recalls">, Doc<"recallNames">>();
   const hits = new Map<Id<"recalls">, Array<Doc<"recallCodes">>>();
@@ -72,6 +77,7 @@ export async function matchItem(
     for (const row of [...byName, ...byBrand]) rows.set(row.recallId, row);
   }
 
+  const makerWords = brandWords(maker);
   const found = [];
   for (const row of rows.values()) {
     const d = decide(
@@ -83,7 +89,12 @@ export async function matchItem(
         lookFor: row.lookFor,
       },
     );
-    if (d.answer !== "no_match") found.push({ row, d });
+    if (d.answer === "no_match") continue;
+    if (makerWords.length > 0 && !d.matchedCode) {
+      const says = new Set(keyWords(`${row.nameText} ${row.brandText}`));
+      if (!makerWords.some((w) => says.has(w))) continue;
+    }
+    found.push({ row, d });
   }
   found.sort(
     (a, b) =>

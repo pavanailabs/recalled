@@ -50,6 +50,11 @@ export function Record({ id }: { id: string }) {
           <div className="sm:col-span-2">
             <dt className="font-semibold">Read from the web page</dt>
             <dd className="break-all">{rec.page}</dd>
+            {rec.unchecked > 0 && (
+              <dd className="font-semibold">
+                {rec.unchecked} more products on that page were not checked.
+              </dd>
+            )}
           </div>
         )}
         <div className="sm:col-span-2">

@@ -8,16 +8,17 @@
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://resolute-gazelle-790.convex.cloud
 - **Components:** @convex-dev/rate-limiter, @convex-dev/static-hosting, @convex-dev/workpool
-- **Partner stack:** convex, assemblyai, sentry
+- **Partner stack:** convex, firecrawl, assemblyai, sentry
 - **Convex features:** schema, tables, indexes, full-text search, queries, mutations, actions, crons, scheduled functions, HTTP actions, realtime queries, typed environment variables
 - **Auth:** none
-- **AI models:** universal-3-6-pro (AssemblyAI); the code also names glm-5.3-flash (Hedra), off until its key is set
+- **AI models:** universal-3-6-pro (AssemblyAI)
 - **Started:** 2026-12-29T07:13:21Z
-- **Last updated:** 2026-12-31T06:15:00Z
+- **Last updated:** 2026-12-31T06:25:00Z
 
 ## Partner evidence
 
 - **Convex:** stores every recall notice and the model codes found in it, checks an item against them inside one mutation and writes each check down, loads the feed by action a year at a time through the scheduler, re-reads it daily by cron, and searches notice names with a full-text index. Watched items and their alerts are live queries; each saved notice queues a matching job in its own transaction, run through the workpool component, and the rate-limiter component caps the public check (`convex/schema.ts`, `convex/recalls.ts`, `convex/check.ts`, `convex/match.ts`, `convex/watch.ts`, `convex/shelf.ts`, `convex/feeds.ts`, `convex/crons.ts`, `convex/convex.config.ts`, `convex/limits.ts`, `convex/pools.ts`, `convex/http.ts`, `src/Check.tsx`, `src/Watching.tsx`, `src/Shelf.tsx`, `src/Record.tsx`)
+- **Firecrawl:** reads the products off a shop's web page into a shelf check, each with its brand and number; a product or number the page does not print is thrown away (`convex/site.ts`, `src/Shelf.tsx`)
 - **AssemblyAI:** writes down a spoken item in one request, listening for the makers recalled most often and the ones in the newest notices; plain code then splits it into a name and a model number for the person to correct (`convex/listen.ts`, `shared/spoken.ts`, `src/Assist.tsx`)
 - **Sentry:** a cron monitor watches the daily read of the recall feed and raises an issue when it fails or never runs; errors from Convex functions, traces of what people press, and "This answer looks wrong" reports go to the same project. Convex sends over plain HTTP, the browser through the React SDK, with list keys and record addresses removed first (`convex/sentry.ts`, `convex/feeds.ts`, `convex/watch.ts`, `src/telemetry.ts`, `src/Monitor.tsx`, `src/Wrong.tsx`, `shared/scrub.ts`)
 
@@ -133,3 +134,17 @@ all came back with the right name and model number in 1.4 to 1.8 seconds, such a
 a browser fed one of those recordings: both boxes filled and the check answered
 "Recalled" (`src/Assist.tsx`). Not tried yet: a real person, an accent, or a noisy
 room.
+
+### 2026-12-31 - Firecrawl live, Hedra out
+Switched on reading a shop's web page (`convex/site.ts`). On the live site, a real
+resale shop's stroller page became 41 checked products in 24 seconds, and its
+Stokke, Mockingbird and Thule items lined up with those makers' own recalls. The
+first try had also tied one maker's stroller to another maker's recall, so when a
+page prints a product's brand, a match by name alone now needs a notice that
+mentions that brand; possible matches on that page fell from 24 to 15
+(`convex/match.ts`). A slower page timed out at one minute and now gets two. One
+check takes 60 products, and the page and the record say how many more were not
+checked. Added a Sentry uptime monitor on the health address; its first checks
+passed. Took out the Hedra label photo before it ever ran with a key: it filled
+the same two boxes as voice and typing. Not yet judged: how many of the 15
+possible matches a shopkeeper would find useful.

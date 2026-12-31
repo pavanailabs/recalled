@@ -32,7 +32,7 @@ export function pageAddress(typed: string): string | null {
   return url.toString().slice(0, 500);
 }
 
-type Listed = { name: string; code?: string };
+type Listed = { name: string; code?: string; maker?: string };
 
 const flat = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
@@ -53,8 +53,9 @@ export function onThePage(
     const text = (x: unknown) => (typeof x === "string" ? x.trim() : "");
     let name = text(p.name).slice(0, 160);
     if (!name || !words.includes(` ${flat(name)} `)) continue;
-    const brand = text(p.brand).slice(0, 40);
-    if (brand && words.includes(` ${flat(brand)} `) && !flat(name).includes(flat(brand))) {
+    const said = text(p.brand).slice(0, 40);
+    const brand = said && words.includes(` ${flat(said)} `) ? said : undefined;
+    if (brand && !flat(name).includes(flat(brand))) {
       name = `${brand} ${name}`;
     }
     const given = text(p.model_number).slice(0, 60);
@@ -66,9 +67,9 @@ export function onThePage(
     const key = `${flat(name)}|${code ?? ""}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push({ name, code });
+    out.push({ name, code, maker: brand });
   }
-  return out.slice(0, MAX_PRODUCTS);
+  return out;
 }
 
 /** Starts a shelf check that fills itself from a shop's web page. */
@@ -122,7 +123,7 @@ export const read = internalAction({
             body: JSON.stringify({
               url,
               onlyMainContent: true,
-              timeout: 60_000,
+              timeout: 120_000,
               formats: [
                 "markdown",
                 {
@@ -150,7 +151,7 @@ export const read = internalAction({
                 },
               ],
             }),
-            signal: AbortSignal.timeout(90_000),
+            signal: AbortSignal.timeout(130_000),
           });
           const body = (await res.json().catch(() => ({}))) as {
             success?: boolean;
@@ -162,7 +163,8 @@ export const read = internalAction({
         (d) => ({ "page.characters": d.markdown?.length ?? 0 }),
       );
       const claimed = Array.isArray(data.json?.products) ? data.json.products : [];
-      const products = onThePage(claimed as Array<{ name?: unknown }>, data.markdown ?? "");
+      const printed = onThePage(claimed as Array<{ name?: unknown }>, data.markdown ?? "");
+      const products = printed.slice(0, MAX_PRODUCTS);
       await trace.step("function.convex", "match products", async () => {
         for (let i = 0; i < products.length; i += BATCH) {
           await ctx.runMutation(internal.site.addFound, {
@@ -174,7 +176,8 @@ export const read = internalAction({
       await ctx.runMutation(internal.site.finish, {
         shelfId,
         state: products.length > 0 ? "done" : "empty",
-        dropped: claimed.length - products.length,
+        dropped: claimed.length - printed.length,
+        unchecked: printed.length - products.length,
       });
       await trace.finish(true, { partner: "firecrawl", products: products.length });
     } catch (err) {
@@ -189,14 +192,20 @@ export const read = internalAction({
 export const addFound = internalMutation({
   args: {
     shelfId: v.id("shelves"),
-    products: v.array(v.object({ name: v.string(), code: v.optional(v.string()) })),
+    products: v.array(
+      v.object({
+        name: v.string(),
+        code: v.optional(v.string()),
+        maker: v.optional(v.string()),
+      }),
+    ),
   },
   handler: async (ctx, { shelfId, products }) => {
     for (const p of products) {
       // Read again each time: the line before has changed its counts.
       const shelf = await ctx.db.get("shelves", shelfId);
       if (!shelf || shelf.closedAt) return;
-      await writeLine(ctx, shelf, p.name, p.code);
+      await writeLine(ctx, shelf, p.name, p.code, p.maker);
     }
   },
 });
@@ -216,12 +225,13 @@ export const finish = internalMutation({
     shelfId: v.id("shelves"),
     state: v.union(v.literal("done"), v.literal("empty"), v.literal("failed")),
     dropped: v.number(),
+    unchecked: v.optional(v.number()),
   },
-  handler: async (ctx, { shelfId, state, dropped }) => {
+  handler: async (ctx, { shelfId, state, dropped, unchecked }) => {
     const shelf = await ctx.db.get("shelves", shelfId);
     if (!shelf?.page) return;
     await ctx.db.patch("shelves", shelfId, {
-      page: { url: shelf.page.url, state, dropped: Math.max(0, dropped) },
+      page: { url: shelf.page.url, state, dropped: Math.max(0, dropped), unchecked },
     });
   },
 });

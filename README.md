@@ -22,7 +22,8 @@ No sign-up is needed.
 2. Press **The same, one digit off**. It is no longer "Recalled".
 3. Press **Replay a real recall**. About five seconds later a real 2025 notice arrives on your list, with no reload.
 4. Open **Check a shelf**, start one, add two things, and press **Finish and get the record**.
-5. Open **How it works** to see which partner services are switched on in this copy.
+5. On **Check a shelf**, paste a web page that lists products and press **Read the page**.
+6. Open **How it works** to see which partner services are switched on in this copy.
 
 ## What it uses
 
@@ -31,15 +32,14 @@ No sign-up is needed.
 | Convex | Stores each notice and finds its model numbers in one transaction, matches every new notice against every list, live alerts, the daily feed check, hosting | `convex/` |
 | Sentry | Cron check-ins around the daily feed, errors, one trace from the button to the partner's answer, reports of wrong answers | `convex/sentry.ts`, `src/telemetry.ts` |
 | AssemblyAI | Say what the thing is instead of typing | `convex/listen.ts`, `shared/spoken.ts` |
-| Hedra | Vision model that reads the number off a photo of the label | `convex/label.ts` |
 | Firecrawl | Reads the products off a shop's web page into a shelf check | `convex/site.ts` |
 
-Each partner feature is off, and hidden on the page, until its key is set.
+All of these are switched on in the live copy. In your own copy, each partner feature is off, and hidden on the page, until its key is set.
 
 ## What is staged, and what is not working yet
 
 - **Staged:** "Replay a real recall" delivers a real notice at a staged time, to your list only. It is labelled as a replay.
-- **Not run yet with a real key:** Hedra and Firecrawl. Their code is tested against made-up replies. With a wrong key, both refused the request and the page said so.
+- **A shop's page** takes half a minute or more to read, and one check takes the first 60 products. It says how many were left. The live copy reads at most 8 pages a day, to stay within free credits.
 - **Voice** has been tried live with a computer voice only: six of six items came back right.
 - **Alerts show on the page only.** Nothing is sent by email or text.
 - **No accounts.** A list belongs to one browser, and clearing its data loses the list.
@@ -71,7 +71,7 @@ npx convex run feeds:backfill '{"fromYear": 1973}'      # loads every notice
 npm test
 ```
 
-Optional keys, set on the Convex deployment with `npx convex env set NAME`: `SENTRY_DSN`, `ASSEMBLYAI_API_KEY`, `HEDRA_API_KEY`, `FIRECRAWL_API_KEY`.
+Optional keys, set on the Convex deployment with `npx convex env set NAME`: `SENTRY_DSN`, `ASSEMBLYAI_API_KEY`, `FIRECRAWL_API_KEY`.
 
 `npm run deploy` builds the site and puts it and the backend on Convex. `/api/health` answers 503 when the recall list is more than two days old.
 

@@ -58,11 +58,12 @@ export async function writeLine(
   shelf: Doc<"shelves">,
   name: string,
   code: string | undefined,
+  maker?: string,
 ): Promise<Answer> {
   if (shelf.recalled + shelf.possible + shelf.noMatch >= MAX_LINES) {
     throw new ConvexError({ kind: "shelf_full" as const, most: MAX_LINES });
   }
-  const { overall, top } = await matchItem(ctx, name, code);
+  const { overall, top } = await matchItem(ctx, name, code, maker);
   await ctx.db.insert("shelfLines", {
     shelfId: shelf._id,
     name: name || code!,
@@ -253,6 +254,7 @@ export const record = query({
       noMatch: shelf.noMatch,
       // Where the lines came from, when a page was read instead of typed.
       page: shelf.page?.url ?? null,
+      unchecked: shelf.page?.unchecked ?? 0,
       lines: await linesOf(ctx, shelf._id),
     };
   },

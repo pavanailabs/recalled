@@ -154,6 +154,8 @@ export default defineSchema({
         ),
         // Products left out because the page does not print them.
         dropped: v.optional(v.number()),
+        // Products on the page beyond the most one check takes.
+        unchecked: v.optional(v.number()),
       }),
     ),
   })

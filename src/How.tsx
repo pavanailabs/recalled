@@ -4,7 +4,7 @@ import { LINK } from "./lib";
 
 /** How it works and what it is built with. Lists only what is switched on here. */
 export function How() {
-  const { voice, photo, site, sentryDsn } = useFeatures();
+  const { voice, site, sentryDsn } = useFeatures();
   return (
     <>
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">How it works</h1>
@@ -47,12 +47,6 @@ export function How() {
           <Row term="AssemblyAI">
             Writes down what you say, listening for the makers that are recalled most and the ones
             in this month’s notices. The recording is not kept.
-          </Row>
-        )}
-        {photo && (
-          <Row term="Hedra">
-            Runs the vision model that reads the number off a photo of a label. You compare it with
-            the photo before anything is checked. The photo is not kept.
           </Row>
         )}
         {site && (

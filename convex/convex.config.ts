@@ -12,7 +12,6 @@ const app = defineApp({
   env: {
     SENTRY_DSN: v.optional(v.string()),
     ASSEMBLYAI_API_KEY: v.optional(v.string()),
-    HEDRA_API_KEY: v.optional(v.string()),
     FIRECRAWL_API_KEY: v.optional(v.string()),
   },
 });

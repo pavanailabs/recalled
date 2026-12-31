@@ -28,8 +28,6 @@ export const limits = new RateLimiter(components.rateLimiter, {
   // so each has a cap for the whole app per day as well as one per device.
   voicePerDevice: { kind: "token bucket", rate: 12, period: MINUTE, capacity: 6 },
   voiceEveryone: { kind: "fixed window", rate: 400, period: DAY },
-  photoPerDevice: { kind: "token bucket", rate: 6, period: MINUTE, capacity: 4 },
-  photoEveryone: { kind: "fixed window", rate: 200, period: DAY },
   sitePerDevice: { kind: "token bucket", rate: 4, period: HOUR, capacity: 2 },
   // About 5 credits a page, from 1,000 free a month.
   siteEveryone: { kind: "fixed window", rate: 8, period: DAY },
@@ -42,7 +40,6 @@ export function deviceKey(device: string | undefined): string {
 
 const PAID = {
   voice: ["voicePerDevice", "voiceEveryone"],
-  photo: ["photoPerDevice", "photoEveryone"],
   site: ["sitePerDevice", "siteEveryone"],
 } as const;
 
@@ -66,7 +63,7 @@ export async function takePaid(
 
 export const spend = internalMutation({
   args: {
-    what: v.union(v.literal("voice"), v.literal("photo")),
+    what: v.literal("voice"),
     device: v.optional(v.string()),
   },
   handler: async (ctx, { what, device }) => {

@@ -9,7 +9,6 @@ export const on = query({
   args: {},
   handler: async () => ({
     voice: Boolean(env.ASSEMBLYAI_API_KEY),
-    photo: Boolean(env.HEDRA_API_KEY),
     site: Boolean(env.FIRECRAWL_API_KEY),
     sentryDsn: env.SENTRY_DSN ?? null,
   }),
