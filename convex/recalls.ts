@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { internalMutation, query } from "./_generated/server";
+import { internalMutation, query, type MutationCtx } from "./_generated/server";
 import { matchPool } from "./pools";
 import { brandOf, extractCodes, RULES_VERSION } from "../shared/codes";
 
@@ -22,6 +22,13 @@ const incoming = v.object({
   remedyOptions: v.array(v.string()),
   images: v.array(v.object({ url: v.string(), caption: v.string() })),
 });
+
+function namesOf(ctx: MutationCtx, recallId: Id<"recalls">) {
+  return ctx.db
+    .query("recallNames")
+    .withIndex("by_recall", (q) => q.eq("recallId", recallId))
+    .unique();
+}
 
 export const startRun = internalMutation({
   args: { window: v.string() },
@@ -115,6 +122,20 @@ export const upsertBatch = internalMutation({
       for (const c of kept) {
         await ctx.db.insert("recallCodes", { recallId, ...c });
       }
+      const light = {
+        recallId,
+        date: doc.date,
+        nameText: doc.nameText,
+        brandText: doc.brandText,
+        parts: kept.filter((c) => c.kind === "part").slice(0, 20),
+        lookFor: kept
+          .filter((c) => c.kind === "model")
+          .slice(0, 12)
+          .map((c) => c.raw),
+      };
+      const names = await namesOf(ctx, recallId);
+      if (names) await ctx.db.replace("recallNames", names._id, light);
+      else await ctx.db.insert("recallNames", light);
       written.push(recallId);
     }
     // Every notice saved here is matched against the things people are
@@ -155,6 +176,8 @@ export const forget = internalMutation({
       .withIndex("by_recall", (q) => q.eq("recallId", r._id))
       .take(1000);
     for (const a of alerts) await ctx.db.delete("alerts", a._id);
+    const names = await namesOf(ctx, r._id);
+    if (names) await ctx.db.delete("recallNames", names._id);
     await ctx.db.delete("recalls", r._id);
     return r.date;
   },

@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "measure": "node scripts/measure.ts",
+    "measure:search": "node scripts/measure-search.ts",
     "dev:web": "vite"
   },
   "dependencies": {

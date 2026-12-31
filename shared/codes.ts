@@ -5,7 +5,7 @@
 
 // Raise this when the rules below change. Convex stores it with each notice
 // and finds a notice's codes again when its number is behind.
-export const RULES_VERSION = 3;
+export const RULES_VERSION = 4;
 
 // "part" is the start or end of a code, from notices that say "model numbers
 // beginning with AB12". It can never make an item "recalled" by itself.
@@ -32,6 +32,8 @@ export type Decision = {
   why: string;
   matchedCode?: FoundCode;
   sharedWords: string[];
+  /** The words in common that name the maker. Used to put its notices first. */
+  sharedBrand: string[];
 };
 
 export function normalizeCode(raw: string): string {
@@ -209,13 +211,42 @@ const STOP = new Set([
   "blue", "red", "green", "gray", "grey", "pink", "large", "small", "mini",
 ]);
 
-/** The words that identify a product: brand and thing, without filler. */
+// Makers whose whole name is two characters. Every other two-letter word is
+// filler ("of", "to") or a state ("Ga", "Pa").
+const SHORT_BRANDS = new Set(["hp", "lg", "ge", "3m", "k2", "rh", "bj"]);
+
+/** "bikes" and "bike" are the same word; so are "batteries" and "battery". */
+export function singular(word: string): string {
+  if (word.length < 4 || /(ss|us|is)$/.test(word)) return word;
+  if (/[^aeiou]ies$/.test(word)) return word.slice(0, -3) + "y";
+  if (/(ch|sh|x|ss|zz)es$/.test(word)) return word.slice(0, -2);
+  return word.endsWith("s") ? word.slice(0, -1) : word;
+}
+
+/** The other way round, for asking a text index that does not know plurals. */
+export function plural(word: string): string {
+  if (/[^aeiou]y$/.test(word)) return word.slice(0, -1) + "ies";
+  if (/(ch|sh|x|s|zz)$/.test(word)) return word + "es";
+  return word + "s";
+}
+
+/**
+ * The words that identify a product: brand and thing, without filler, each in
+ * the singular so that "bike" and "Bikes" count as the same word.
+ */
 export function keyWords(text: string): string[] {
   const words = text
     .toLowerCase()
     .replace(/[’']s\b/g, "")
     .split(/[^a-z0-9]+/)
-    .filter((w) => w.length >= 3 && !STOP.has(w) && !/^\d+$/.test(w));
+    .filter(
+      (w) =>
+        (w.length >= 3 || SHORT_BRANDS.has(w)) &&
+        !STOP.has(w) &&
+        !/^\d+$/.test(w),
+    )
+    .map(singular)
+    .filter((w) => !STOP.has(w));
   return [...new Set(words)];
 }
 
@@ -232,6 +263,8 @@ export type RecallFacts = {
   /** Who made or sold it: see `brandOf`. Empty when the notice does not say. */
   brandText?: string;
   codes: FoundCode[];
+  /** Model codes to suggest when only the name is close, if not all are given. */
+  lookFor?: string[];
 };
 
 const NOT_A_BRAND = new Set([
@@ -258,8 +291,10 @@ export function brandOf(title: string, makers: string[]): string {
   return [...makers, company].join(" ").trim();
 }
 
-function brandWords(text: string | undefined): string[] {
-  return keyWords(text ?? "").filter((w) => !NOT_A_BRAND.has(w));
+const NOT_A_BRAND_WORD = new Set([...NOT_A_BRAND].map(singular));
+
+export function brandWords(text: string | undefined): string[] {
+  return keyWords(text ?? "").filter((w) => !NOT_A_BRAND_WORD.has(w));
 }
 
 /**
@@ -287,14 +322,15 @@ export function decide(item: ItemAsked, recall: RecallFacts): Decision {
   // to be the maker when the notice names one: "electric" or "off-highway
   // vehicle" is shared by unrelated products.
   const brands = brandWords(recall.brandText);
-  const sameMaker =
-    brands.length === 0 || itemWords.some((w) => brands.includes(w));
+  const sharedBrand = itemWords.filter((w) => brands.includes(w));
+  const sameMaker = brands.length === 0 || sharedBrand.length > 0;
   if (hit && (!hit.weak || (sharedWords.length >= 2 && sameMaker))) {
     return {
       answer: "recalled",
       why: `The code ${hit.raw} is written in this recall notice.`,
       matchedCode: hit,
       sharedWords,
+      sharedBrand,
     };
   }
   if (hit) {
@@ -306,6 +342,7 @@ export function decide(item: ItemAsked, recall: RecallFacts): Decision {
           : `The code ${hit.raw} is in this notice, but it is a short code and nothing else about the item matches. Compare it with the photos.`,
       matchedCode: hit,
       sharedWords,
+      sharedBrand,
     };
   }
   // The notice names only the start or end of its codes, and this one fits.
@@ -324,23 +361,29 @@ export function decide(item: ItemAsked, recall: RecallFacts): Decision {
       why: `This notice covers codes that start or end with ${part.raw}, and yours does. Read the notice to see whether yours is included.`,
       matchedCode: part,
       sharedWords,
+      sharedBrand,
     };
   }
   // No code match. Two shared identifying words (usually brand and thing) are
   // worth a person's look, and one is too weak to bother them with.
   if (sharedWords.length >= 2) {
-    const want = recall.codes.filter((c) => c.kind === "model").slice(0, 6);
+    const want = (
+      recall.lookFor ??
+      recall.codes.filter((c) => c.kind === "model").map((c) => c.raw)
+    ).slice(0, 6);
     return {
       answer: "possible",
       why: want.length
-        ? `The name is close. Check the label for one of these: ${want.map((c) => c.raw).join(", ")}.`
+        ? `The name is close. Check the label for one of these: ${want.join(", ")}.`
         : "The name is close and this notice lists no codes. Compare your item with the photos.",
       sharedWords,
+      sharedBrand,
     };
   }
   return {
     answer: "no_match",
     why: "Nothing in this notice matches the item.",
     sharedWords,
+    sharedBrand,
   };
 }

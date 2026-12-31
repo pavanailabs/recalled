@@ -15,6 +15,15 @@ export const answer = v.union(
   v.literal("no_match"),
 );
 
+export const foundCode = v.object({
+  norm: v.string(),
+  raw: v.string(),
+  kind: codeKind,
+  start: v.number(),
+  end: v.number(),
+  weak: v.boolean(),
+});
+
 export default defineSchema({
   // One row per recall notice, as the agency published it.
   recalls: defineTable({
@@ -41,8 +50,24 @@ export default defineSchema({
     codesCut: v.boolean(),
   })
     .index("by_source_number", ["source", "number"])
-    .index("by_date", ["date"])
-    .searchIndex("search_name", { searchField: "nameText" }),
+    .index("by_date", ["date"]),
+
+  // The few words of a notice that matching needs, kept apart from its long
+  // text and photos. A check looks through dozens of these and then opens at
+  // most five notices. Written in the same transaction as the notice.
+  recallNames: defineTable({
+    recallId: v.id("recalls"),
+    date: v.string(),
+    nameText: v.string(),
+    brandText: v.string(),
+    // Beginnings and endings of codes, for "model numbers starting with 3RC".
+    parts: v.array(foundCode),
+    // The first model codes, to tell a person what to look for on the label.
+    lookFor: v.array(v.string()),
+  })
+    .index("by_recall", ["recallId"])
+    .searchIndex("search_name", { searchField: "nameText" })
+    .searchIndex("search_brand", { searchField: "brandText" }),
 
   // One row per code a notice lists. `norm` is what gets compared.
   recallCodes: defineTable({

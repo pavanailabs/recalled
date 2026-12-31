@@ -1,5 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { brandOf, decide, extractCodes, keyWords, normalizeCode } from "../shared/codes";
+import {
+  brandOf,
+  decide,
+  extractCodes,
+  keyWords,
+  normalizeCode,
+  singular,
+} from "../shared/codes";
 import notices from "./fixtures/notices.json";
 
 // Real notices from the public feed, saved on 29 December 2026.
@@ -223,7 +230,57 @@ describe("keyWords", () => {
       "barn",
       "penny",
       "convertible",
-      "cribs",
+      "crib",
     ]);
+  });
+});
+
+describe("the same thing said another way", () => {
+  const model = (raw: string) => ({
+    raw,
+    norm: raw,
+    kind: "model" as const,
+    start: 0,
+    end: raw.length,
+    weak: true,
+  });
+
+  test("one bike matches a notice about bikes, so a short code counts", () => {
+    const d = decide(
+      { name: "Peloton bike", code: "PL01" },
+      {
+        nameText: "Peloton Recalls Two Million Exercise Bikes",
+        brandText: "Peloton",
+        codes: [model("PL01")],
+      },
+    );
+    expect(d.answer).toBe("recalled");
+  });
+
+  test("a two-letter maker counts as a word", () => {
+    const d = decide(
+      { name: "HP laptop battery" },
+      {
+        nameText: "HP Recalls Batteries for Notebook Computers",
+        brandText: "HP",
+        codes: [],
+      },
+    );
+    expect(d.answer).toBe("possible");
+    expect(d.sharedBrand).toEqual(["hp"]);
+  });
+
+  test("other two-letter words still count for nothing", () => {
+    expect(keyWords("Box of 12 in Ga")).toEqual(["box"]);
+  });
+
+  test.each([
+    ["batteries", "battery"],
+    ["bikes", "bike"],
+    ["switches", "switch"],
+    ["mattresses", "mattress"],
+    ["glass", "glass"],
+  ])("%s is %s", (many, one) => {
+    expect(singular(many)).toBe(one);
   });
 });

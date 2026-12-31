@@ -10,6 +10,7 @@ import {
   decide,
   keyWords,
   normalizeCode,
+  plural,
   type Decision,
   type FoundCode,
 } from "../shared/codes";
@@ -257,14 +258,15 @@ export const matchNotice = internalMutation({
         .take(50);
       for (const i of same) candidates.set(i._id, i);
     }
+    // Asked twice, as "bike" and as "bikes": the index does not know plurals.
     const words = keyWords(
       `${r.brandText ?? ""} ${r.productNames.join(" ")} ${r.title}`,
-    );
-    const asked = [...new Set(words)].slice(0, 16).join(" ");
-    if (asked) {
+    ).slice(0, 16);
+    for (const asked of [words, words.map(plural)]) {
+      if (asked.length === 0) continue;
       const close = await ctx.db
         .query("items")
-        .withSearchIndex("search_name", (q) => q.search("name", asked))
+        .withSearchIndex("search_name", (q) => q.search("name", asked.join(" ")))
         .take(100);
       for (const i of close) candidates.set(i._id, i);
     }
