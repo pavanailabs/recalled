@@ -7,18 +7,19 @@
 - **Repo:** private
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://resolute-gazelle-790.convex.cloud
-- **Components:** @convex-dev/rate-limiter, @convex-dev/static-hosting, @convex-dev/workpool
-- **Partner stack:** convex, firecrawl, assemblyai, sentry
+- **Components:** @convex-dev/rate-limiter, @convex-dev/static-hosting, @convex-dev/workpool, @photon-ai/convex
+- **Partner stack:** convex, firecrawl, photon, assemblyai, sentry
 - **Convex features:** schema, tables, indexes, full-text search, queries, mutations, actions, crons, scheduled functions, HTTP actions, realtime queries, typed environment variables
 - **Auth:** none
 - **AI models:** universal-3-6-pro (AssemblyAI)
 - **Started:** 2026-12-29T07:13:21Z
-- **Last updated:** 2026-12-31T06:25:00Z
+- **Last updated:** 2026-12-31T07:22:00Z
 
 ## Partner evidence
 
 - **Convex:** stores every recall notice and the model codes found in it, checks an item against them inside one mutation and writes each check down, loads the feed by action a year at a time through the scheduler, re-reads it daily by cron, and searches notice names with a full-text index. Watched items and their alerts are live queries; each saved notice queues a matching job in its own transaction, run through the workpool component, and the rate-limiter component caps the public check (`convex/schema.ts`, `convex/recalls.ts`, `convex/check.ts`, `convex/match.ts`, `convex/watch.ts`, `convex/shelf.ts`, `convex/feeds.ts`, `convex/crons.ts`, `convex/convex.config.ts`, `convex/limits.ts`, `convex/pools.ts`, `convex/http.ts`, `src/Check.tsx`, `src/Watching.tsx`, `src/Shelf.tsx`, `src/Record.tsx`)
 - **Firecrawl:** reads the products off a shop's web page into a shelf check, each with its brand and number; a product or number the page does not print is thrown away (`convex/site.ts`, `src/Shelf.tsx`)
+- **Photon:** its Convex component receives and sends the messages of a Telegram chat. A one-time code from the page links a chat to a watch list; after that a matching notice is sent there, and a product sent to the chat gets the same check as the page. Sending is scheduled after the alert is saved, so a failed message cannot lose it, and one that never goes out is reported to Sentry (`convex/phone.ts`, `convex/convex.config.ts`, `convex/http.ts`, `convex/watch.ts`, `src/Phone.tsx`)
 - **AssemblyAI:** writes down a spoken item in one request, listening for the makers recalled most often and the ones in the newest notices; plain code then splits it into a name and a model number for the person to correct (`convex/listen.ts`, `shared/spoken.ts`, `src/Assist.tsx`)
 - **Sentry:** a cron monitor watches the daily read of the recall feed and raises an issue when it fails or never runs; errors from Convex functions, traces of what people press, and "This answer looks wrong" reports go to the same project. Convex sends over plain HTTP, the browser through the React SDK, with list keys and record addresses removed first (`convex/sentry.ts`, `convex/feeds.ts`, `convex/watch.ts`, `src/telemetry.ts`, `src/Monitor.tsx`, `src/Wrong.tsx`, `shared/scrub.ts`)
 
@@ -148,3 +149,15 @@ checked. Added a Sentry uptime monitor on the health address; its first checks
 passed. Took out the Hedra label photo before it ever ran with a key: it filled
 the same two boxes as voice and typing. Not yet judged: how many of the 15
 possible matches a shopkeeper would find useful.
+
+### 2026-12-31 - ea4dc26, Photon live
+Alerts showed only on the page, so a person had to come back to learn of a
+recall. Now a Telegram chat can be linked to a watch list with a code that works
+once, for ten minutes (`convex/phone.ts`, `src/Phone.tsx`). On the live site a
+real chat was linked, a replayed recall reached it, and "DeWalt saw blade
+DWA11060" sent to the bot came back "RECALLED" with what to do. Photon accepted
+each of the three messages on the first try, 0.5 to 1.8 seconds after it was
+queued. The first attempt had got no answer: the message was sent before Photon
+had finished connecting the bot. Tested with signed messages in code but not yet
+live: STOP, wrong and used codes, floods, and a message Photon refuses
+(`tests/phone.test.ts`). Not yet seen: an alert sent days after linking.

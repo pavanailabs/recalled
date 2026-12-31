@@ -6,7 +6,7 @@
 
 Recalled tells you whether something you own, sell or lend has been recalled, and keeps watching after you ask.
 
-- **Households (free):** check what you own by voice or typing and keep watching it. Later: Gmail order confirmations and alerts by text.
+- **Households (free):** check what you own by voice or typing and keep watching it. Get a Telegram message when one is recalled. Later: Gmail order confirmations.
 - **Resale shops (paid):** check each item at intake and get a dated certificate. Scan the shop's online catalogue or inventory sheet.
 - **Daycares (paid):** room-by-room list, staff roles, a compliance log and a monthly signed report.
 
@@ -37,7 +37,7 @@ A model may suggest candidates. Only code can say "Recalled".
 
 ## Status, December 31
 
-Built and run on this machine: checking, the watch list with live alerts, the replay, shelf checks with a printable record, the health address, and hosting on Convex. Sentry is live, and a fire drill raised its alarm. AssemblyAI and Firecrawl are live too. Hedra, which was to read a photo of the label, was taken out on December 31: it filled the same two boxes as voice and typing, and it was the only paid partner. Not started: WorkOS, Composio, Photon, Mastra, Anchor Browser, Revyl. Live since December 31 at https://resolute-gazelle-790.convex.site, with Sentry, AssemblyAI and Firecrawl switched on. `SUBMIT.md` lists what is left.
+Built and run on this machine: checking, the watch list with live alerts, the replay, shelf checks with a printable record, the health address, and hosting on Convex. Sentry is live, and a fire drill raised its alarm. AssemblyAI, Firecrawl and Photon are live too. Hedra, which was to read a photo of the label, was taken out on December 31: it filled the same two boxes as voice and typing, and it was the only paid partner. Not started: WorkOS, Composio, Mastra, Anchor Browser, Revyl. Live since December 31 at https://resolute-gazelle-790.convex.site, with Sentry, AssemblyAI, Firecrawl and Photon switched on. `SUBMIT.md` lists what is left.
 
 ## Partners and what each one does
 
@@ -49,7 +49,7 @@ Built and run on this machine: checking, the watch list with live alerts, the re
 | Firecrawl | Turns a shop's web page into a shelf check. The recall feed already carries the remedy | Live |
 | WorkOS | Optional account, so a list survives the browser. Never in front of a check | Not started. The Convex CLI sets it up once the project has a Convex account |
 | Composio | Gmail order confirmations, Google Sheets inventory | None |
-| Photon | Alerts and checks by text | Channels available on the free credit not yet checked |
+| Photon | Alerts and checks by text | Live on Telegram. iMessage is possible later: 25 people on the free plan, and each has to give a number |
 | Mastra | Agent that turns speech, emails and listings into brand, model and date, and asks for the label when needed | Dropped if it reduces to a single model call |
 | Anchor Browser | Fills the maker's remedy form and stops before submit | Dropped with its feature if unreliable |
 | Revyl | Tests the phone flow on a cloud phone | Listed as a test tool only |
@@ -63,7 +63,7 @@ A partner goes in `hackathon.md` only after its code has run against the live se
 | Dec 29 to 30 | 0. Project setup, Build Break skill. 1. Core: schema, feed load, code extraction, matcher, measured test, first screen, on a local backend. Done December 29, with the watch list, live alerts and rate limit from step 3 | No |
 | Dec 31 | 2. Voice in, shop page scan, Sentry monitors and tracing. Done | AssemblyAI, Firecrawl, Sentry |
 | Jan 1 | 3. Accounts and roles, shelf check with certificate, compliance log, alert workflow | WorkOS |
-| Jan 2 | 4. Gmail and Sheets, text channel, the agent | Composio, Photon, an LLM key |
+| Jan 2 | 4. Gmail and Sheets, the agent | Composio, an LLM key |
 | Jan 3 | 5. Remedy form, phone test, deploy, film, README, build log, post text | Anchor Browser, Revyl |
 | Jan 4 | Submit by 1:29 PM IST | |
 
@@ -85,7 +85,7 @@ A partner goes in `hackathon.md` only after its code has run against the live se
 
 ## Costs
 
-Expected $0. Not yet checked: Composio, Photon, Anchor Browser, Revyl. Checked December 31: Sentry free plan, AssemblyAI free allowance with no card, Firecrawl 1,000 free credits a month with no card, WorkOS sign-in free up to 1 million users.
+Expected $0. Not yet checked: Composio, Anchor Browser, Revyl. Checked December 31: Photon free plan, with no charge per Telegram message, Sentry free plan, AssemblyAI free allowance with no card, Firecrawl 1,000 free credits a month with no card, WorkOS sign-in free up to 1 million users.
 
 Convex Free plan: the full recall list is about 36 MB of documents before indexes, against 500 MB. One check reads about 27 KB, against 1 GB a month, so roughly 40,000 checks a month.
 
