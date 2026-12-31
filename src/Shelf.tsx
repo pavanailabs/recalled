@@ -4,7 +4,17 @@ import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { Assist } from "./Assist";
 import { useFeatures } from "./features";
-import { BADGE, BUTTON, day, deviceId, FIELD, LINK, listKey, problem, WORD } from "./lib";
+import {
+  BADGE,
+  BUTTON,
+  day,
+  deviceId,
+  FIELD,
+  LINK,
+  listKey,
+  problem,
+  WORD,
+} from "./lib";
 
 // The US Consumer Product Safety Commission's own pages, read December 31, 2026.
 const RESALE =
@@ -18,20 +28,34 @@ export function Shelf({ id }: { id: string }) {
   if (!list) {
     return (
       <p className="text-lg">
-        This browser will not store anything, so a shelf check cannot be kept here. Allow site data
-        for this page and reload.
+        This browser will not store anything, so a shelf check cannot be kept
+        here. Allow site data for this page and reload.
       </p>
     );
   }
-  return id ? <OneShelf list={list} shelfId={id as Id<"shelves">} /> : <Shelves list={list} />;
+  return id ? (
+    <OneShelf list={list} shelfId={id as Id<"shelves">} />
+  ) : (
+    <Shelves list={list} />
+  );
 }
 
-function Counts({ s }: { s: { recalled: number; possible: number; noMatch: number } }) {
+function Counts({
+  s,
+}: {
+  s: { recalled: number; possible: number; noMatch: number };
+}) {
   return (
     <span className="flex flex-wrap gap-1.5 text-sm font-semibold">
-      <span className={`rounded-full px-2.5 py-0.5 ${BADGE.recalled}`}>{s.recalled} recalled</span>
-      <span className={`rounded-full px-2.5 py-0.5 ${BADGE.possible}`}>{s.possible} possible</span>
-      <span className={`rounded-full px-2.5 py-0.5 ${BADGE.no_match}`}>{s.noMatch} no match</span>
+      <span className={`rounded-full px-2.5 py-0.5 ${BADGE.recalled}`}>
+        {s.recalled} recalled
+      </span>
+      <span className={`rounded-full px-2.5 py-0.5 ${BADGE.possible}`}>
+        {s.possible} possible
+      </span>
+      <span className={`rounded-full px-2.5 py-0.5 ${BADGE.no_match}`}>
+        {s.noMatch} no match
+      </span>
     </span>
   );
 }
@@ -58,10 +82,13 @@ function Shelves({ list }: { list: string }) {
 
   return (
     <>
-      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Check a shelf</h1>
+      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+        Check a shelf
+      </h1>
       <p className="mt-3 max-w-xl text-lg text-stone-700">
-        For a resale shop taking in stock, or a daycare going room by room. Check each thing, then
-        finish to get a dated record of what was checked and what the recall list said.
+        For a resale shop taking in stock, or a daycare going room by room.
+        Check each thing, then finish to get a dated record of what was checked
+        and what the recall list said.
       </p>
       <p className="mt-3 max-w-xl text-stone-700">
         In the US it is{" "}
@@ -69,13 +96,21 @@ function Shelves({ list }: { list: string }) {
           illegal to sell any recalled product
         </a>
         , and the agency says its laws cover{" "}
-        <a href={WHO_IT_COVERS} target="_blank" rel="noreferrer" className={LINK}>
+        <a
+          href={WHO_IT_COVERS}
+          target="_blank"
+          rel="noreferrer"
+          className={LINK}
+        >
           thrift stores, consignment stores and charities
         </a>{" "}
         too.
       </p>
 
-      <form onSubmit={(e) => void begin(e)} className="mt-8 grid gap-4 rounded-xl border border-stone-300 bg-white p-5 shadow-sm sm:grid-cols-[1fr_auto] sm:items-end">
+      <form
+        onSubmit={(e) => void begin(e)}
+        className="mt-8 grid gap-4 rounded-xl border border-stone-300 bg-white p-5 shadow-sm sm:grid-cols-[1fr_auto] sm:items-end"
+      >
         <label className="grid gap-1.5 text-sm font-semibold">
           A name for this check, if you want one
           <input
@@ -105,12 +140,17 @@ function Shelves({ list }: { list: string }) {
           </h2>
           <ul className="mt-4 grid grid-cols-1 gap-3">
             {mine.map((s) => (
-              <li key={s.id} className="rounded-xl border border-stone-300 bg-white p-5 shadow-sm">
+              <li
+                key={s.id}
+                className="rounded-xl border border-stone-300 bg-white p-5 shadow-sm"
+              >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="text-lg font-semibold">{s.title}</p>
                     <p className="text-sm text-stone-600">
-                      {s.closedAt ? `Finished ${day(s.closedAt)}` : `Started ${day(s.startedAt)}, not finished`}
+                      {s.closedAt
+                        ? `Finished ${day(s.closedAt)}`
+                        : `Started ${day(s.startedAt)}, not finished`}
                     </p>
                   </div>
                   <Counts s={s} />
@@ -196,21 +236,31 @@ function FromPage({ list }: { list: string }) {
   );
 }
 
-function PageState({ page }: { page: { url: string; state: string; dropped?: number; unchecked?: number } }) {
+function PageState({
+  page,
+}: {
+  page: { url: string; state: string; dropped?: number; unchecked?: number };
+}) {
   const host = new URL(page.url).hostname;
   return (
     <p role="status" className="mt-4 max-w-xl text-stone-700">
-      {page.state === "reading" && `Reading ${host}. This can take a minute or two. Each product shows here as it is checked.`}
+      {page.state === "reading" &&
+        `Reading ${host}. This can take a minute or two. Each product shows here as it is checked.`}
       {page.state === "done" &&
         `Read from ${host}. Names and numbers are what the page prints; look at the label of anything that matches.`}
       {page.state === "empty" &&
         `No products were found on that page of ${host}. Try a page that lists products, or add things below.`}
-      {page.state === "failed" && `${host} could not be read. Add things below instead.`}
+      {page.state === "failed" &&
+        `${host} could not be read. Add things below instead.`}
       {page.state === "done" && (page.dropped ?? 0) > 0 && (
         <> {page.dropped} left out: repeats, or not printed on the page.</>
       )}
       {(page.unchecked ?? 0) > 0 && (
-        <strong> {page.unchecked} more on that page were not checked: one check takes 60.</strong>
+        <strong>
+          {" "}
+          {page.unchecked} more on that page were not checked: one check takes
+          60.
+        </strong>
       )}
     </p>
   );
@@ -231,7 +281,9 @@ function OneShelf({ list, shelfId }: { list: string; shelfId: Id<"shelves"> }) {
   if (shelf === null) {
     return (
       <>
-        <h1 className="text-3xl font-bold tracking-tight">No shelf check at this address</h1>
+        <h1 className="text-3xl font-bold tracking-tight">
+          No shelf check at this address
+        </h1>
         <p className="mt-3 max-w-xl text-lg text-stone-700">
           Either the address is mistyped, or it was started in another browser.{" "}
           <a href="#/shelf" className={LINK}>
@@ -281,10 +333,14 @@ function OneShelf({ list, shelfId }: { list: string; shelfId: Id<"shelves"> }) {
           All shelf checks
         </a>
       </p>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{shelf.title}</h1>
+      <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+        {shelf.title}
+      </h1>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <Counts s={shelf} />
-        <span className="text-sm text-stone-600">Started {day(shelf.startedAt)}</span>
+        <span className="text-sm text-stone-600">
+          Started {day(shelf.startedAt)}
+        </span>
       </div>
 
       {shelf.page && <PageState page={shelf.page} />}
@@ -297,7 +353,10 @@ function OneShelf({ list, shelfId }: { list: string; shelfId: Id<"shelves"> }) {
           </a>
         </p>
       ) : (
-        <form onSubmit={(e) => void add(e)} className="mt-6 grid gap-3 rounded-xl border border-stone-300 bg-white p-5 shadow-sm sm:grid-cols-[2fr_1fr_auto] sm:items-end">
+        <form
+          onSubmit={(e) => void add(e)}
+          className="mt-6 grid gap-3 rounded-xl border border-stone-300 bg-white p-5 shadow-sm sm:grid-cols-[2fr_1fr_auto] sm:items-end"
+        >
           <div className="empty:hidden sm:col-span-3">
             <Assist
               onFill={(n, c) => {
@@ -329,7 +388,11 @@ function OneShelf({ list, shelfId }: { list: string; shelfId: Id<"shelves"> }) {
               className={`${FIELD} font-mono`}
             />
           </label>
-          <button type="submit" disabled={busy || (!name.trim() && !code.trim())} className={BUTTON}>
+          <button
+            type="submit"
+            disabled={busy || (!name.trim() && !code.trim())}
+            className={BUTTON}
+          >
             Check
           </button>
         </form>
@@ -350,21 +413,33 @@ function OneShelf({ list, shelfId }: { list: string; shelfId: Id<"shelves"> }) {
             <div className="flex flex-wrap items-start justify-between gap-2">
               <p>
                 <span className="font-semibold">{l.name}</span>
-                {l.code && <span className="ml-2 font-mono text-sm text-stone-600">{l.code}</span>}
+                {l.code && (
+                  <span className="ml-2 font-mono text-sm text-stone-600">
+                    {l.code}
+                  </span>
+                )}
               </p>
-              <span className={`rounded-full px-3 py-0.5 text-sm font-semibold ${BADGE[l.answer]}`}>
+              <span
+                className={`rounded-full px-3 py-0.5 text-sm font-semibold ${BADGE[l.answer]}`}
+              >
                 {WORD[l.answer]}
               </span>
             </div>
             <p className="mt-1 text-sm text-stone-700">{l.why}</p>
             {l.alsoCheck && (
               <p className="mt-1 text-sm text-stone-700">
-                <span className="font-semibold">Check one more thing: </span>“{l.alsoCheck}”
+                <span className="font-semibold">Check one more thing: </span>“
+                {l.alsoCheck}”
               </p>
             )}
             {l.notices[0] && (
               <p className="mt-1 text-sm">
-                <a href={l.notices[0].url} target="_blank" rel="noreferrer" className={LINK}>
+                <a
+                  href={l.notices[0].url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={LINK}
+                >
                   {l.notices[0].title}
                 </a>
               </p>
@@ -385,10 +460,16 @@ function OneShelf({ list, shelfId }: { list: string; shelfId: Id<"shelves"> }) {
       {!shelf.record && total > 0 && (
         <div className="mt-8 rounded-xl border border-stone-300 bg-stone-100 p-5">
           <p className="max-w-xl">
-            Finishing closes this check and makes its record. After that it cannot be changed, which
-            is what makes the record worth showing to someone.
+            Finishing closes this check and makes its record. After that it
+            cannot be changed, which is what makes the record worth showing to
+            someone.
           </p>
-          <button type="button" onClick={() => void finish()} disabled={busy} className={`mt-3 ${BUTTON}`}>
+          <button
+            type="button"
+            onClick={() => void finish()}
+            disabled={busy}
+            className={`mt-3 ${BUTTON}`}
+          >
             Finish and get the record
           </button>
         </div>

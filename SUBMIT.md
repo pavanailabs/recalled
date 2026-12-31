@@ -53,7 +53,7 @@ Description:
 >
 > Built for Build Break with Convex, Sentry, Photon, AssemblyAI and Firecrawl.
 >
-> Notes: the recall alert is a replay of a real June 2025 notice, the shop is a made-up sample, the Sentry alarm is from a fire drill, and a few seconds of waiting are cut. The paid plan is planned, not on sale. The voice is AI-generated.
+> Consumer products only; not vehicles, food or medicines. Notes: the recall alert is a replay of a real June 2025 notice, the shop is a made-up sample, the Sentry alarm is from a fire drill, and a few seconds of waiting are cut. The paid plan is planned, not on sale. The voice is AI-generated.
 
 ## Post
 
@@ -61,7 +61,7 @@ Keep only the partners that are switched on.
 
 Short, for X (under 280 characters with a link):
 
-> Is something in your home recalled? Recalled checks the model number on the label against every US product recall since 1973, then keeps watching.
+> Is something in your home recalled? Recalled checks the model number on the label against every US consumer product recall since 1973, then keeps watching.
 >
 > Built for Build Break with @convex, Sentry, Photon, AssemblyAI and Firecrawl.
 >
@@ -69,7 +69,7 @@ Short, for X (under 280 characters with a link):
 
 Long, for LinkedIn:
 
-> Is something in your home recalled? Recalled checks the exact model number on the label against every US product recall notice since 1973, and tells you when it is not sure. Then it keeps watching, because most recalls come after you buy.
+> Is something in your home recalled? Recalled checks the exact model number on the label against every US consumer product recall notice since 1973, and tells you when it is not sure. Then it keeps watching, because most recalls come after you buy.
 >
 > Built for Build Break with @convex. Photon sends the alert to your Telegram chat. Sentry raises an alarm if the recall feed ever goes quiet. AssemblyAI lets you say the model number, and Firecrawl checks everything on a shop's web page.
 >

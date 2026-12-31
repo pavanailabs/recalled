@@ -28,13 +28,13 @@ No sign-up is needed.
 
 ## What it uses
 
-| | Role | Code |
-|---|---|---|
-| Convex | Stores each notice and finds its model numbers in one transaction, matches every new notice against every list, live alerts, the daily feed check, hosting | `convex/` |
-| Sentry | Cron check-ins around the daily feed, errors, one trace from the button to the partner's answer, reports of wrong answers | `convex/sentry.ts`, `src/telemetry.ts` |
-| Photon | Carries each alert to a Telegram chat linked to the list, and answers a product sent there, through its Convex component | `convex/phone.ts`, `src/Phone.tsx` |
-| AssemblyAI | Say what the thing is instead of typing | `convex/listen.ts`, `shared/spoken.ts` |
-| Firecrawl | Reads the products off a shop's web page into a shelf check | `convex/site.ts` |
+|            | Role                                                                                                                                                       | Code                                   |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Convex     | Stores each notice and finds its model numbers in one transaction, matches every new notice against every list, live alerts, the daily feed check, hosting | `convex/`                              |
+| Sentry     | Cron check-ins around the daily feed, errors, one trace from the button to the partner's answer, reports of wrong answers                                  | `convex/sentry.ts`, `src/telemetry.ts` |
+| Photon     | Carries each alert to a Telegram chat linked to the list, and answers a product sent there, through its Convex component                                   | `convex/phone.ts`, `src/Phone.tsx`     |
+| AssemblyAI | Say what the thing is instead of typing                                                                                                                    | `convex/listen.ts`, `shared/spoken.ts` |
+| Firecrawl  | Reads the products off a shop's web page into a shelf check                                                                                                | `convex/site.ts`                       |
 
 All of these are switched on in the live copy. In your own copy, each partner feature is off, and hidden on the page, until its key is set.
 
@@ -54,12 +54,12 @@ All of these are switched on in the live copy. In your own copy, each partner fe
 
 Measured on all 10,144 notices from 1973 to December 2026:
 
-| Test | Result |
-|---|---|
-| 1,000 real items, number retyped, maker named | 1,000 "Recalled" |
-| 951 look-alikes, one character off | 0 "Recalled" |
-| 400 items by name only, no number | The right notice is first for 347 and in the top five for 389 |
-| Notices where a model number was found | 4,868 of 10,144 |
+| Test                                          | Result                                                        |
+| --------------------------------------------- | ------------------------------------------------------------- |
+| 1,000 real items, number retyped, maker named | 1,000 "Recalled"                                              |
+| 951 look-alikes, one character off            | 0 "Recalled"                                                  |
+| 400 items by name only, no number             | The right notice is first for 347 and in the top five for 389 |
+| Notices where a model number was found        | 4,868 of 10,144                                               |
 
 The first two use numbers found by the same code, so they test the lookup, not whether every number was read correctly. In 50 notices read by hand, 44 had every number right.
 
