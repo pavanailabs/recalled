@@ -1,12 +1,12 @@
 import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
-import { RULES_VERSION } from "../shared/codes";
+import { RULES_VERSION, type Answer } from "../shared/codes";
 import { limits } from "./limits";
 import { matchItem } from "./match";
 import { listKey } from "./watch";
 
-const MAX_SHELVES = 100;
+export const MAX_SHELVES = 100;
 const MAX_LINES = 300;
 
 const COUNT = { recalled: "recalled", possible: "possible", no_match: "noMatch" } as const;
@@ -52,6 +52,38 @@ export const start = mutation({
   },
 });
 
+/** Checks one thing and writes its line and the shelf's new count. */
+export async function writeLine(
+  ctx: MutationCtx,
+  shelf: Doc<"shelves">,
+  name: string,
+  code: string | undefined,
+): Promise<Answer> {
+  if (shelf.recalled + shelf.possible + shelf.noMatch >= MAX_LINES) {
+    throw new ConvexError({ kind: "shelf_full" as const, most: MAX_LINES });
+  }
+  const { overall, top } = await matchItem(ctx, name, code);
+  await ctx.db.insert("shelfLines", {
+    shelfId: shelf._id,
+    name: name || code!,
+    code,
+    answer: overall,
+    why: top[0]?.why ?? "Nothing in the recall list matched this when it was checked.",
+    alsoCheck: top[0]?.alsoCheck,
+    notices: top.slice(0, 3).map((t) => ({
+      number: t.recall.number,
+      date: t.recall.date,
+      title: t.recall.title,
+      url: t.recall.url,
+      answer: t.answer === "recalled" ? ("recalled" as const) : ("possible" as const),
+    })),
+    at: Date.now(),
+  });
+  const field = COUNT[overall];
+  await ctx.db.patch("shelves", shelf._id, { [field]: shelf[field] + 1 });
+  return overall;
+}
+
 /** Checks one thing and writes the answer on the shelf check, in one transaction. */
 export const addLine = mutation({
   args: {
@@ -79,32 +111,7 @@ export const addLine = mutation({
         });
       }
     }
-    if (shelf.recalled + shelf.possible + shelf.noMatch >= MAX_LINES) {
-      throw new ConvexError({ kind: "shelf_full" as const, most: MAX_LINES });
-    }
-
-    const { overall, top } = await matchItem(ctx, name, code);
-    const why =
-      top[0]?.why ?? "Nothing in the recall list matched this when it was checked.";
-    await ctx.db.insert("shelfLines", {
-      shelfId: shelf._id,
-      name: name || code!,
-      code,
-      answer: overall,
-      why,
-      alsoCheck: top[0]?.alsoCheck,
-      notices: top.slice(0, 3).map((t) => ({
-        number: t.recall.number,
-        date: t.recall.date,
-        title: t.recall.title,
-        url: t.recall.url,
-        answer: t.answer === "recalled" ? ("recalled" as const) : ("possible" as const),
-      })),
-      at: Date.now(),
-    });
-    const field = COUNT[overall];
-    await ctx.db.patch("shelves", shelf._id, { [field]: shelf[field] + 1 });
-    return { answer: overall };
+    return { answer: await writeLine(ctx, shelf, name, code) };
   },
 });
 
@@ -131,6 +138,9 @@ export const close = mutation({
   handler: async (ctx, args): Promise<{ record: string }> => {
     const shelf = await ownShelf(ctx, args.list, args.shelfId);
     if (shelf.closedAt && shelf.record) return { record: shelf.record };
+    if (shelf.page?.state === "reading") {
+      throw new ConvexError({ kind: "still_reading" as const });
+    }
     if (shelf.recalled + shelf.possible + shelf.noMatch === 0) {
       throw new ConvexError({ kind: "empty" as const });
     }
@@ -194,9 +204,14 @@ async function linesOf(ctx: QueryCtx, shelfId: Id<"shelves">) {
 
 /** One shelf check with its lines, for the person doing it. Live. */
 export const open = query({
-  args: { list: v.string(), shelfId: v.id("shelves") },
+  // Text, because it comes from the page address, which can be mistyped.
+  args: { list: v.string(), shelfId: v.string() },
   handler: async (ctx, args) => {
-    const shelf = await ownShelf(ctx, args.list, args.shelfId);
+    const owner = listKey(args.list);
+    const id = ctx.db.normalizeId("shelves", args.shelfId);
+    const shelf = id && (await ctx.db.get("shelves", id));
+    // The same answer whether it is missing or on someone else's list.
+    if (!shelf || shelf.owner !== owner) return null;
     return {
       id: shelf._id,
       title: shelf.title,
@@ -206,6 +221,7 @@ export const open = query({
       recalled: shelf.recalled,
       possible: shelf.possible,
       noMatch: shelf.noMatch,
+      page: shelf.page ?? null,
       lines: (await linesOf(ctx, shelf._id)).reverse(),
     };
   },
@@ -235,6 +251,8 @@ export const record = query({
       recalled: shelf.recalled,
       possible: shelf.possible,
       noMatch: shelf.noMatch,
+      // Where the lines came from, when a page was read instead of typed.
+      page: shelf.page?.url ?? null,
       lines: await linesOf(ctx, shelf._id),
     };
   },

@@ -2,7 +2,9 @@ import { useMutation, useQuery } from "convex/react";
 import { useRef, useState, type FormEvent } from "react";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
-import { BADGE, BUTTON, day, FIELD, LINK, listKey, problem, WORD } from "./lib";
+import { Assist } from "./Assist";
+import { useFeatures } from "./features";
+import { BADGE, BUTTON, day, deviceId, FIELD, LINK, listKey, problem, WORD } from "./lib";
 
 // The US Consumer Product Safety Commission's own pages, read December 31, 2026.
 const RESALE =
@@ -94,6 +96,8 @@ function Shelves({ list }: { list: string }) {
         )}
       </form>
 
+      <FromPage list={list} />
+
       {mine && mine.length > 0 && (
         <section className="mt-12" aria-labelledby="earlier">
           <h2 id="earlier" className="text-2xl font-bold tracking-tight">
@@ -131,6 +135,73 @@ function Shelves({ list }: { list: string }) {
   );
 }
 
+/** Starts a shelf check from the products on a shop's own web page. */
+function FromPage({ list }: { list: string }) {
+  const { site } = useFeatures();
+  const start = useMutation(api.site.start);
+  const [url, setUrl] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  if (!site) return null;
+
+  async function begin(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const id = await start({ list, url, device: deviceId() });
+      window.location.hash = `#/shelf/${id}`;
+    } catch (err) {
+      setError(problem(err, "That did not start. Try again."));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={(e) => void begin(e)}
+      className="mt-4 grid gap-4 rounded-xl border border-stone-300 bg-white p-5 shadow-sm sm:grid-cols-[1fr_auto] sm:items-end"
+    >
+      <label className="grid gap-1.5 text-sm font-semibold">
+        Or check everything listed on a web page
+        <input
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="A page of your shop that lists products"
+          inputMode="url"
+          autoComplete="off"
+          className={FIELD}
+        />
+      </label>
+      <button type="submit" disabled={busy || !url.trim()} className={BUTTON}>
+        {busy ? "Starting…" : "Read the page"}
+      </button>
+      {error && (
+        <p role="alert" className="font-medium text-red-800 sm:col-span-2">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}
+
+function PageState({ page }: { page: { url: string; state: string; dropped?: number } }) {
+  const host = new URL(page.url).hostname;
+  return (
+    <p role="status" className="mt-4 max-w-xl text-stone-700">
+      {page.state === "reading" && `Reading ${host}. Each product shows here as it is checked.`}
+      {page.state === "done" &&
+        `Read from ${host}. Names and numbers are what the page prints; look at the label of anything that matches.`}
+      {page.state === "empty" &&
+        `No products were found on that page of ${host}. Try a page that lists products, or add things below.`}
+      {page.state === "failed" && `${host} could not be read. Add things below instead.`}
+      {page.state === "done" && (page.dropped ?? 0) > 0 && (
+        <> {page.dropped} left out: repeats, or not printed on the page.</>
+      )}
+    </p>
+  );
+}
+
 function OneShelf({ list, shelfId }: { list: string; shelfId: Id<"shelves"> }) {
   const shelf = useQuery(api.shelf.open, { list, shelfId });
   const addLine = useMutation(api.shelf.addLine);
@@ -143,6 +214,19 @@ function OneShelf({ list, shelfId }: { list: string; shelfId: Id<"shelves"> }) {
   const first = useRef<HTMLInputElement>(null);
 
   if (shelf === undefined) return <p className="text-stone-600">Loading…</p>;
+  if (shelf === null) {
+    return (
+      <>
+        <h1 className="text-3xl font-bold tracking-tight">No shelf check at this address</h1>
+        <p className="mt-3 max-w-xl text-lg text-stone-700">
+          Either the address is mistyped, or it was started in another browser.{" "}
+          <a href="#/shelf" className={LINK}>
+            All shelf checks
+          </a>
+        </p>
+      </>
+    );
+  }
 
   async function add(e: FormEvent) {
     e.preventDefault();
@@ -189,6 +273,8 @@ function OneShelf({ list, shelfId }: { list: string; shelfId: Id<"shelves"> }) {
         <span className="text-sm text-stone-600">Started {day(shelf.startedAt)}</span>
       </div>
 
+      {shelf.page && <PageState page={shelf.page} />}
+
       {shelf.record ? (
         <p className="mt-6 text-lg">
           This check is finished.{" "}
@@ -198,6 +284,14 @@ function OneShelf({ list, shelfId }: { list: string; shelfId: Id<"shelves"> }) {
         </p>
       ) : (
         <form onSubmit={(e) => void add(e)} className="mt-6 grid gap-3 rounded-xl border border-stone-300 bg-white p-5 shadow-sm sm:grid-cols-[2fr_1fr_auto] sm:items-end">
+          <div className="empty:hidden sm:col-span-3">
+            <Assist
+              onFill={(n, c) => {
+                setName(n);
+                setCode(c);
+              }}
+            />
+          </div>
           <label className="grid gap-1.5 text-sm font-semibold">
             What is it?
             <input

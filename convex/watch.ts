@@ -1,3 +1,4 @@
+import { vOnCompleteArgs } from "@convex-dev/workpool";
 import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -397,5 +398,20 @@ export const deliverReplay = internalMutation({
       .take(MAX_CODES);
     const facts = { nameText: r.nameText, brandText: r.brandText, codes };
     return await tell(ctx, item, r, facts, "replay");
+  },
+});
+
+/**
+ * A matching job that failed means somebody may never hear about a recall, so
+ * it is reported rather than left in a log.
+ */
+export const matched = internalMutation({
+  args: vOnCompleteArgs(),
+  handler: async (ctx, { result }) => {
+    if (result.kind !== "failed") return;
+    await ctx.scheduler.runAfter(0, internal.sentry.failure, {
+      where: "watch.matchNotice",
+      message: result.error.slice(0, 500),
+    });
   },
 });

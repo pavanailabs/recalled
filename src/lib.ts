@@ -1,5 +1,6 @@
 import { ConvexError } from "convex/values";
 import { useEffect, useState } from "react";
+import { report } from "./telemetry";
 
 function stored(name: string): string {
   try {
@@ -68,7 +69,20 @@ export function problem(err: unknown, otherwise: string): string {
       return "Say what the thing is.";
     case "not_found":
       return "That is not on this browser's list.";
+    case "used_up":
+      return "This is switched off until tomorrow: today's allowance is used up. Typing still works.";
+    case "switched_off":
+      return "This is not switched on here. Type it instead.";
+    case "partner_down":
+      return "The service that reads this did not answer. Type it instead, or try again.";
+    case "too_long":
+      return "That is too big to send. Try a shorter one.";
+    case "bad_address":
+      return "That is not a public web address. Try one such as shop.com/used.";
+    case "still_reading":
+      return "The page is still being read. Finish when it is done.";
     default:
+      report(err);
       return otherwise;
   }
 }
@@ -83,9 +97,9 @@ export const WORD: Record<Answer, string> = {
 
 // The word is always shown with the colour, so the colour is never the only sign.
 export const BADGE: Record<Answer, string> = {
-  recalled: "bg-red-700 text-white",
-  possible: "bg-amber-400 text-amber-950",
-  no_match: "bg-stone-200 text-stone-800",
+  recalled: "bg-red-700 text-white print:bg-transparent print:text-red-800",
+  possible: "bg-amber-400 text-amber-950 print:bg-transparent",
+  no_match: "bg-stone-200 text-stone-800 print:bg-transparent",
 };
 
 export const PANEL: Record<Answer, string> = {

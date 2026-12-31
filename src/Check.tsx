@@ -2,6 +2,9 @@ import { useMutation } from "convex/react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { api } from "../convex/_generated/api";
 import { BUTTON, day, deviceId, FIELD, LINK, PANEL, problem, WORD } from "./lib";
+import { Assist } from "./Assist";
+import { traced } from "./telemetry";
+import { Wrong } from "./Wrong";
 import { KeepWatching, SeeItCatchOne, Watching } from "./Watching";
 
 type Outcome = Awaited<ReturnType<ReturnType<typeof useMutation<typeof api.check.item>>>>;
@@ -30,7 +33,13 @@ export function Check() {
     setBusy(true);
     setError("");
     try {
-      setOutcome(await check({ name: n, code: c || undefined, device: deviceId() }));
+      setOutcome(
+        await traced(
+          "check an item",
+          () => check({ name: n, code: c || undefined, device: deviceId() }),
+          (o) => ({ answer: o.answer, notices: o.results.length }),
+        ),
+      );
       setAsked({ name: n.trim(), code: c.trim() });
     } catch (err) {
       setOutcome(null);
@@ -59,6 +68,12 @@ export function Check() {
       </p>
 
       <form onSubmit={submit} className="mt-8 grid gap-4 rounded-xl border border-stone-300 bg-white p-5 shadow-sm">
+        <Assist
+          onFill={(n, c) => {
+            setName(n);
+            setCode(c);
+          }}
+        />
         <label className="grid gap-1.5 text-sm font-semibold">
           What is it?
           <input
@@ -135,6 +150,12 @@ export function Check() {
           {outcome.results.map((r) => (
             <Notice key={r.recall.number} r={r} />
           ))}
+          <Wrong
+            key={`wrong|${outcome.checkedAt}`}
+            asked={asked}
+            answer={outcome.answer}
+            notice={outcome.results[0]?.recall.number}
+          />
         </section>
       )}
 

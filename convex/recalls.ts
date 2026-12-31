@@ -160,8 +160,8 @@ export const upsertBatch = internalMutation({
     // saved without its match being on the way.
     if (written.length > 0 && (await ctx.db.query("items").first())) {
       for (const recallId of written) {
-        await matchPool.enqueueMutation(ctx, internal.watch.matchNotice, {
-          recallId,
+        await matchPool.enqueueMutation(ctx, internal.watch.matchNotice, { recallId }, {
+          onComplete: internal.watch.matched,
         });
       }
     }

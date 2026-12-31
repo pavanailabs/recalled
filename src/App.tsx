@@ -1,6 +1,8 @@
 import { useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
+import { Boundary } from "./Boundary";
 import { Check } from "./Check";
+import { How } from "./How";
 import { day, useHash } from "./lib";
 import { Record } from "./Record";
 import { Shelf } from "./Shelf";
@@ -10,6 +12,8 @@ export default function App() {
   const [page, id = ""] = hash.split("/");
   const status = useQuery(api.recalls.status);
   const onShelf = page === "shelf" || page === "record";
+  const onHow = page === "how";
+  const onCheck = !onShelf && !onHow;
 
   const tab = (on: boolean) =>
     `rounded-full px-3 py-1.5 text-sm font-semibold ${on ? "bg-stone-900 text-white" : "text-stone-700 hover:bg-stone-200"}`;
@@ -22,19 +26,33 @@ export default function App() {
             <span aria-hidden className="inline-block h-3 w-3 rounded-full bg-red-700" />
             Recalled
           </a>
-          <nav aria-label="Pages" className="flex gap-1">
-            <a href="#/" aria-current={onShelf ? undefined : "page"} className={tab(!onShelf)}>
+          <nav aria-label="Pages" className="flex flex-wrap gap-1">
+            <a href="#/" aria-current={onCheck ? "page" : undefined} className={tab(onCheck)}>
               Check one thing
             </a>
             <a href="#/shelf" aria-current={onShelf ? "page" : undefined} className={tab(onShelf)}>
               Check a shelf
+            </a>
+            <a href="#/how" aria-current={onHow ? "page" : undefined} className={tab(onHow)}>
+              How it works
             </a>
           </nav>
         </div>
       </header>
 
       <main className="mx-auto max-w-3xl px-4 py-10 print:max-w-none print:p-0 sm:py-14">
-        {page === "shelf" ? <Shelf id={id} /> : page === "record" ? <Record id={id} /> : <Check />}
+        {/* A new page starts clean, even after the last one broke. */}
+        <Boundary key={hash}>
+          {page === "shelf" ? (
+            <Shelf id={id} />
+          ) : page === "record" ? (
+            <Record id={id} />
+          ) : onHow ? (
+            <How />
+          ) : (
+            <Check />
+          )}
+        </Boundary>
 
         <footer className="mt-16 border-t border-stone-200 pt-5 text-sm text-stone-600 print:hidden">
           {status === undefined

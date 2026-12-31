@@ -53,7 +53,7 @@ describe("a shelf check", () => {
   test("each line gets its answer and the counts add up", async () => {
     const t = await loaded();
     const shelfId = await threeLines(t);
-    const shelf = await t.query(api.shelf.open, { list: SHOP, shelfId });
+    const shelf = (await t.query(api.shelf.open, { list: SHOP, shelfId }))!;
     expect(shelf).toMatchObject({ title: "Monday intake", recalled: 1, possible: 1, noMatch: 1 });
     // Newest first.
     expect(shelf.lines.map((l) => l.answer)).toEqual(["no_match", "possible", "recalled"]);
@@ -64,9 +64,9 @@ describe("a shelf check", () => {
   test("a mistyped line can be taken off before closing", async () => {
     const t = await loaded();
     const shelfId = await threeLines(t);
-    const before = await t.query(api.shelf.open, { list: SHOP, shelfId });
+    const before = (await t.query(api.shelf.open, { list: SHOP, shelfId }))!;
     await t.mutation(api.shelf.removeLine, { list: SHOP, lineId: before.lines[0].id });
-    const after = await t.query(api.shelf.open, { list: SHOP, shelfId });
+    const after = (await t.query(api.shelf.open, { list: SHOP, shelfId }))!;
     expect(after.noMatch).toBe(0);
     expect(after.lines).toHaveLength(2);
   });
@@ -101,7 +101,7 @@ describe("the record of a closed shelf check", () => {
     const t = await loaded();
     const shelfId = await threeLines(t);
     const { record } = await t.mutation(api.shelf.close, { list: SHOP, shelfId });
-    const shelf = await t.query(api.shelf.open, { list: SHOP, shelfId });
+    const shelf = (await t.query(api.shelf.open, { list: SHOP, shelfId }))!;
     expect(
       await refusal(t.mutation(api.shelf.addLine, { list: SHOP, shelfId, name: "Crib" })),
     ).toBe("closed");
@@ -125,7 +125,9 @@ describe("one list cannot reach another's shelf checks", () => {
     const t = await loaded();
     const shelfId = await threeLines(t);
     expect(await t.query(api.shelf.mine, { list: OTHER })).toEqual([]);
-    expect(await refusal(t.query(api.shelf.open, { list: OTHER, shelfId }))).toBe("not_found");
+    expect(await t.query(api.shelf.open, { list: OTHER, shelfId })).toBeNull();
+    // A mistyped address gets the same answer, so neither says which it is.
+    expect(await t.query(api.shelf.open, { list: OTHER, shelfId: "mistyped" })).toBeNull();
     expect(
       await refusal(t.mutation(api.shelf.addLine, { list: OTHER, shelfId, name: "Crib" })),
     ).toBe("not_found");

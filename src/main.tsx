@@ -3,11 +3,18 @@ import { createRoot } from "react-dom/client";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
 import "./index.css";
 import App from "./App.tsx";
+import { Monitor } from "./Monitor";
+import { report } from "./telemetry";
 
 const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL as string);
-createRoot(document.getElementById("root")!).render(
+
+createRoot(document.getElementById("root")!, {
+  onUncaughtError: report,
+  onCaughtError: report,
+}).render(
   <StrictMode>
     <ConvexProvider client={convex}>
+      <Monitor />
       <App />
     </ConvexProvider>
   </StrictMode>,

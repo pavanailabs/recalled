@@ -70,6 +70,7 @@ export default defineSchema({
     lookFor: v.array(v.string()),
   })
     .index("by_recall", ["recallId"])
+    .index("by_date", ["date"])
     .searchIndex("search_name", { searchField: "nameText" })
     .searchIndex("search_brand", { searchField: "brandText" }),
 
@@ -141,6 +142,20 @@ export default defineSchema({
     recalled: v.number(),
     possible: v.number(),
     noMatch: v.number(),
+    // Set when the lines were read from a shop's web page.
+    page: v.optional(
+      v.object({
+        url: v.string(),
+        state: v.union(
+          v.literal("reading"),
+          v.literal("done"),
+          v.literal("empty"),
+          v.literal("failed"),
+        ),
+        // Products left out because the page does not print them.
+        dropped: v.optional(v.number()),
+      }),
+    ),
   })
     .index("by_owner", ["owner"])
     .index("by_record", ["record"]),

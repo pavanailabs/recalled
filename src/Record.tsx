@@ -46,6 +46,12 @@ export function Record({ id }: { id: string }) {
           <dt className="font-semibold">List last read from the agency</dt>
           <dd>{rec.listCheckedAt ? day(rec.listCheckedAt) : "Not recorded"}</dd>
         </div>
+        {rec.page && (
+          <div className="sm:col-span-2">
+            <dt className="font-semibold">Read from the web page</dt>
+            <dd className="break-all">{rec.page}</dd>
+          </div>
+        )}
         <div className="sm:col-span-2">
           <dt className="font-semibold">Record number</dt>
           <dd className="break-all font-mono">{rec.record}</dd>
@@ -87,7 +93,7 @@ export function Record({ id }: { id: string }) {
                 </td>
                 <td className="block py-1.5 pr-3 sm:table-cell sm:py-2.5 print:table-cell">
                   <span
-                    className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 font-semibold ${BADGE[l.answer]}`}
+                    className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 font-semibold print:px-0 ${BADGE[l.answer]}`}
                   >
                     {WORD[l.answer]}
                   </span>
@@ -122,8 +128,8 @@ export function Record({ id }: { id: string }) {
             does not say what they found.
           </li>
           <li>
-            The names and model numbers are what the person checking typed. Nobody verified them
-            against the things themselves.
+            The names and model numbers are what the person checking entered{rec.page ? ", or what the web page prints" : ""}. Nobody
+            verified them against the things themselves.
           </li>
           <li>
             It covers US consumer product recalls only: not vehicles, food, medicines or recalls in

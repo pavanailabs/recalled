@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
+import { checkIn, checkInId, reportError, Trace } from "./sentry";
 
 // The US Consumer Product Safety Commission's public recall service. No key.
 const CPSC = "https://www.saferproducts.gov/RestWebServices/Recall?format=json";
@@ -62,28 +63,44 @@ export const load = internalAction({
     let fetched = 0;
     let added = 0;
     let changed = 0;
+    const trace = new Trace("feeds.load", "function.convex");
     try {
-      const res = await fetch(`${CPSC}&${query}`, {
-        headers: { "User-Agent": "recall-check" },
-      });
-      if (!res.ok) throw new Error(`The recall feed answered ${res.status}`);
-      const list = ((await res.json()) as CpscRecall[])
-        .map(shape)
-        .filter((r) => r.number && r.date);
+      const list = await trace.step(
+        "http.client",
+        "GET recall feed",
+        async () => {
+          const res = await fetch(`${CPSC}&${query}`, {
+            headers: { "User-Agent": "recall-check" },
+          });
+          if (!res.ok) throw new Error(`The recall feed answered ${res.status}`);
+          const all = (await res.json()) as unknown;
+          if (!Array.isArray(all)) throw new Error("The recall feed did not send a list");
+          const good = (all as CpscRecall[]).map(shape).filter((r) => r.number && r.date);
+          // The agency renaming a field would otherwise look like a quiet day.
+          if (all.length > 0 && good.length < all.length / 2) {
+            throw new Error("Most notices in the recall feed had no number or date");
+          }
+          return good;
+        },
+        (l) => ({ "feed.notices": l.length }),
+      );
       fetched = list.length;
-      for (let i = 0; i < list.length; i += BATCH) {
-        const out = await ctx.runMutation(internal.recalls.upsertBatch, {
-          recalls: list.slice(i, i + BATCH),
-        });
-        added += out.added;
-        changed += out.changed;
-      }
+      await trace.step("db", "save notices", async () => {
+        for (let i = 0; i < list.length; i += BATCH) {
+          const out = await ctx.runMutation(internal.recalls.upsertBatch, {
+            recalls: list.slice(i, i + BATCH),
+          });
+          added += out.added;
+          changed += out.changed;
+        }
+      });
       await ctx.runMutation(internal.recalls.finishRun, {
         runId,
         fetched,
         added,
         changed,
       });
+      await trace.finish(true, { added, changed });
     } catch (err) {
       await ctx.runMutation(internal.recalls.finishRun, {
         runId,
@@ -92,22 +109,36 @@ export const load = internalAction({
         changed,
         error: err instanceof Error ? err.message : String(err),
       });
+      await reportError("feeds.load", err, { window: query }, trace);
+      await trace.finish(false);
       throw err;
     }
     return { fetched, added, changed };
   },
 });
 
-/** The daily check: every notice published or edited in the last three weeks. */
+/**
+ * The daily check: every notice published or edited in the last three weeks.
+ * It checks in with Sentry when it starts and when it ends, so a feed that
+ * fails, hangs or is never run raises an issue there.
+ */
 export const daily = internalAction({
   args: {},
   handler: async (ctx): Promise<void> => {
     const since = new Date(Date.now() - 21 * 24 * 60 * 60 * 1000)
       .toISOString()
       .slice(0, 10);
-    await ctx.runAction(internal.feeds.load, {
-      query: `LastPublishDateStart=${since}`,
-    });
+    const id = checkInId();
+    await checkIn("in_progress", id);
+    try {
+      await ctx.runAction(internal.feeds.load, {
+        query: `LastPublishDateStart=${since}`,
+      });
+      await checkIn("ok", id);
+    } catch (err) {
+      await checkIn("error", id);
+      throw err;
+    }
   },
 });
 
