@@ -3,17 +3,17 @@
 - **Project:** Recalled
 - **Event:** Build Break
 - **What it does:** Tells you whether a consumer product has been recalled in the United States: type what it is and the model code on its label, and it answers "recalled", "possible" or "no match" from the official recall notices, with the notice, its photos and what to do. It can keep watching the item and alert you when a later notice matches it. A shop or daycare can check a batch of things and get a dated record of the check.
-- **Live app:** not deployed
+- **Live app:** https://resolute-gazelle-790.convex.site
 - **Repo:** private
-- **Frontend:** not deployed
-- **Convex deployment:** not deployed
+- **Frontend:** Convex static hosting
+- **Convex deployment:** https://resolute-gazelle-790.convex.cloud
 - **Components:** @convex-dev/rate-limiter, @convex-dev/static-hosting, @convex-dev/workpool
 - **Partner stack:** convex
 - **Convex features:** schema, tables, indexes, full-text search, queries, mutations, actions, crons, scheduled functions, HTTP actions, realtime queries, typed environment variables
 - **Auth:** none
 - **AI models:** none in use yet; the code names universal-3-6-pro (AssemblyAI) and glm-5.3-flash (Hedra), both off until a key is set
 - **Started:** 2026-12-29T07:13:21Z
-- **Last updated:** 2026-12-31T04:35:04Z
+- **Last updated:** 2026-12-31T05:50:00Z
 
 ## Partner evidence
 
@@ -101,3 +101,15 @@ no list key or record address in them. A health address answers 503 when the
 recall list is two days old (`convex/http.ts`). The built site was served by the
 local Convex backend; nothing is deployed. Convex features: HTTP actions, typed
 environment variables, static hosting component.
+
+### 2026-12-31 - live
+Went live on Convex, site and backend together, through the static hosting
+component (`convex/convex.config.ts`, `package.json`). Loaded all 10,144 notices
+from the agency's feed into the live database in 54 yearly reads, none failed
+(`convex/feeds.ts`). Run on the live site: the five examples answered in under
+half a second each, the replayed notice reached the open page in about five
+seconds, and a shelf check of three things became a record. A shelf check whose
+web page read dies can now still be finished (`convex/site.ts`). Before going live,
+one real notice was removed locally and read again from the feed, and its alert
+arrived through the job queue. No partner key is set on the live site yet, and the
+daily feed check has not yet been seen running on its own schedule.

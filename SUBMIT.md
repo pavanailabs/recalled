@@ -1,25 +1,26 @@
 # Steps to submit
 
-Closes Monday, January 4, 2027, 1:29 PM IST. Nothing here has been done yet unless it is ticked.
+Closes Monday, January 4, 2027, 1:29 PM IST. Only ticked steps are done.
 
 ## 1. Go live
 
-- [ ] You: `npx convex login`
-- [ ] You say yes to a public deployment. Then the deploy, loading the notices and one check of the live page can be done for you.
+- [x] Logged in to Convex
+- [x] Live since December 31: https://resolute-gazelle-790.convex.site
+- [x] All recall notices loaded
 
 ## 2. Switch the partners on
 
-Make each account, then run its command in your own terminal. It asks for the key, so the key never appears in the command or in chat.
+Make each account, then run its command in your own terminal, in this folder. It asks for the key, so the key never appears in the command or in chat.
 
 | Order | Account | Command | Cost checked December 31 |
 |---|---|---|---|
-| 1 | Sentry: new project, type React. Copy its DSN | `npx convex env set --prod SENTRY_DSN` | Free plan |
-| 2 | AssemblyAI | `npx convex env set --prod ASSEMBLYAI_API_KEY` | Free allowance, no card |
-| 3 | Firecrawl | `npx convex env set --prod FIRECRAWL_API_KEY` | 1,000 free credits a month, no card |
-| 4 | Hedra: API key from its developer console | `npx convex env set --prod HEDRA_API_KEY` | Prepaid wallet, about $10 |
+| 1 | Sentry: new project, type React. Copy its DSN | `npx convex env set --deployment resolute-gazelle-790 SENTRY_DSN` | Free plan |
+| 2 | AssemblyAI | `npx convex env set --deployment resolute-gazelle-790 ASSEMBLYAI_API_KEY` | Free allowance, no card |
+| 3 | Firecrawl | `npx convex env set --deployment resolute-gazelle-790 FIRECRAWL_API_KEY` | 1,000 free credits a month, no card |
+| 4 | Hedra: API key from its developer console | `npx convex env set --deployment resolute-gazelle-790 HEDRA_API_KEY` | Prepaid wallet, about $10 |
 
-- [ ] In Sentry, add an uptime monitor for `https://<your deployment>.convex.site/api/health`
-- [ ] Fire drill: `npx convex run --prod feeds:drill` sends one failed check, and an issue should appear in Sentry. Take a screenshot. The next daily check, 9:00 PM IST, clears it
+- [ ] In Sentry, add an uptime monitor for `https://resolute-gazelle-790.convex.site/api/health`
+- [ ] Fire drill: `npx convex run --deployment resolute-gazelle-790 feeds:drill` sends one failed check, and an issue should appear in Sentry. Take a screenshot. The next daily check, 9:00 PM IST, clears it
 - [ ] Each one is run once on the live site, then added to `hackathon.md` and the README
 
 ## 3. Enter
@@ -40,7 +41,7 @@ Short, for X (under 280 characters with a link):
 >
 > Built for Build Break with @convex, plus Sentry to catch a silent feed.
 >
-> [live link]
+> https://resolute-gazelle-790.convex.site
 
 Long, for LinkedIn:
 
@@ -48,6 +49,6 @@ Long, for LinkedIn:
 >
 > Built for Build Break with @convex. Sentry raises an alarm if the recall feed ever goes quiet. AssemblyAI lets you say the model number, Hedra reads it off a photo, and Firecrawl checks a shop's whole page.
 >
-> [live link]
+> https://resolute-gazelle-790.convex.site
 
 Look up each partner's handle on X or LinkedIn before posting; only @convex was given by the event.

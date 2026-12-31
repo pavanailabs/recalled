@@ -66,7 +66,7 @@ export function Record({ id }: { id: string }) {
 
       <div className="mt-6">
         {/* On a phone each row becomes a short block; on paper it is a table. */}
-        <table className="block w-full border-collapse text-left text-sm sm:table print:table">
+        <table className="block w-full border-collapse text-left text-sm sm:table sm:wrap-break-word print:table print:wrap-break-word">
           <thead className="hidden sm:table-header-group print:table-header-group">
             <tr className="border-b-2 border-stone-900 align-bottom">
               <th className="py-2 pr-3 font-semibold">#</th>
