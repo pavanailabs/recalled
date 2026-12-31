@@ -78,9 +78,9 @@ export function Check() {
   const bar = (
     <form
       onSubmit={submit}
-      className={`${CARD} relative z-10 grid w-full gap-1 p-2 text-left md:grid-cols-[1.25fr_1fr_auto_auto] md:items-center ${busy ? "reading" : ""}`}
+      className={`${CARD} relative z-10 grid w-full grid-cols-[1fr_auto] items-center gap-1 p-2 text-left md:grid-cols-[1.25fr_1fr_auto_auto] ${busy ? "reading" : ""}`}
     >
-      <label className="grid gap-0.5 rounded-2xl px-4 py-2.5 focus-within:bg-ink/6">
+      <label className="grid gap-0.5 rounded-2xl px-4 py-2.5 focus-within:bg-ink/6 max-md:col-span-2">
         <span className="text-sm font-semibold text-soft">What is it?</span>
         <input
           value={name}
@@ -107,7 +107,7 @@ export function Check() {
       <button
         type="submit"
         disabled={busy || (!name.trim() && !code.trim())}
-        className={`${BUTTON} text-lg md:py-4`}
+        className={`${BUTTON} text-lg max-md:col-span-2 md:py-4`}
       >
         {busy ? "Checking…" : "Check it"}
       </button>
