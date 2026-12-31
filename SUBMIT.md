@@ -32,9 +32,9 @@ Make each account, then run its command in your own terminal, in this folder. It
 - [ ] Register at https://luma.com/convex-h7da
 - [x] GitHub repo public: https://github.com/pavanailabs/recalled
 - [x] Commercial, captions, thumbnail and app image made, in `media/`
-- [ ] Upload `media/recalled-commercial.mp4` to YouTube with the text below
+- [x] Upload `media/recalled-commercial.mp4` to YouTube with the text below
 - [ ] Publish the post
-- [ ] Sign in and submit at https://buildbreak.sh/submit, with `media/app-image.png` as the app image and the YouTube link as the demo video
+- [x] Sign in and submit at https://buildbreak.sh/submit, with `media/app-image.png` as the app image and the YouTube link as the demo video
 
 ## YouTube
 
@@ -69,7 +69,7 @@ Short, for X (under 280 characters with a link):
 
 Long, for LinkedIn:
 
-> Is something in your home recalled? Recalled checks the exact model number on the label against every US consumer product recall notice since 1973, and tells you when it is not sure. Then it keeps watching, because most recalls come after you buy.
+> Is something in your home recalled? Recalled checks the exact model number on the label against every US consumer product recall notice since 1973, and tells you when it is not sure. Then it keeps watching, because a recall can come long after you buy.
 >
 > Built for Build Break with @convex. Photon sends the alert to your Telegram chat. Sentry raises an alarm if the recall feed ever goes quiet. AssemblyAI lets you say the model number, and Firecrawl checks everything on a shop's web page.
 >
