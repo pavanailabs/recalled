@@ -31,3 +31,6 @@ dist-ssr
 .claude/settings.local.json
 test-results
 .cache
+
+# The demo video is uploaded, not committed
+media/*.mp4

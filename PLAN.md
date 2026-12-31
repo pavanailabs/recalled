@@ -80,7 +80,7 @@ A partner goes in `hackathon.md` only after its code has run against the live se
 
 - Create the partner accounts and put each key into Convex yourself. Keys are never pasted into chat or files.
 - Approve anything public or paid: the GitHub repo, the live deployment, extra Sentry monitors (about $0.78 to $1.00 each a month).
-- Commits and pushes to the private repo happen after each finished step, as agreed on December 29. Making the repo public is still yours to do.
+- Commits and pushes happen after each finished step, as agreed on December 29. You approved making the repo public on December 31.
 - Publish the post and press submit.
 
 ## Costs
@@ -95,11 +95,11 @@ Every paid call has a cap for the whole app per day: 400 voice, 8 web pages (`co
 ## Submission checklist
 
 - [ ] Registered on the Luma page, https://luma.com/convex-h7da
-- [ ] App uses Convex
-- [ ] App uses at least one partner, proven in source or config and not only in the README
-- [ ] Public GitHub repo
-- [ ] Live URL that works
-- [ ] Build log, `hackathon.md`, at the project root
+- [x] App uses Convex
+- [x] App uses at least one partner, proven in source or config and not only in the README
+- [x] Public GitHub repo
+- [x] Live URL that works
+- [x] Build log, `hackathon.md`, at the project root
 - [ ] Post on X or LinkedIn tagging @convex and the partners used
 - [ ] Signed in and submitted at https://buildbreak.sh/submit
 

@@ -4,7 +4,7 @@
 - **Event:** Build Break
 - **What it does:** Tells you whether a consumer product has been recalled in the United States: type what it is and the model code on its label, and it answers "recalled", "possible" or "no match" from the official recall notices, with the notice, its photos and what to do. It can keep watching the item and alert you when a later notice matches it. A shop or daycare can check a batch of things and get a dated record of the check.
 - **Live app:** https://resolute-gazelle-790.convex.site
-- **Repo:** private
+- **Repo:** https://github.com/pavanailabs/recalled
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://resolute-gazelle-790.convex.cloud
 - **Components:** @convex-dev/rate-limiter, @convex-dev/static-hosting, @convex-dev/workpool, @photon-ai/convex
@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** universal-3-6-pro (AssemblyAI)
 - **Started:** 2026-12-29T07:13:21Z
-- **Last updated:** 2026-12-31T07:22:00Z
+- **Last updated:** 2026-12-31T07:55:00Z
 
 ## Partner evidence
 
@@ -161,3 +161,11 @@ queued. The first attempt had got no answer: the message was sent before Photon
 had finished connecting the bot. Tested with signed messages in code but not yet
 live: STOP, wrong and used codes, floods, and a message Photon refuses
 (`tests/phone.test.ts`). Not yet seen: an alert sent days after linking.
+
+### 2026-12-31 - Sample shop and demo video
+Added a made-up shop page with eight things on it, so anyone can try the shelf
+check without finding a shop first (`public/sample-shop.html`, `src/Shelf.tsx`).
+On the live site it came back 3 recalled, 1 possible and 4 with no match. Recorded
+a demo of just under two minutes on the live site; `media/script.md` has the words
+and says what was arranged for the camera, such as the replayed recall and the cut
+waiting time. The voice is made with ElevenLabs and is not part of the app.

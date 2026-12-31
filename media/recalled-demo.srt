@@ -1,0 +1,131 @@
+1
+00:00:00,150 --> 00:00:04,875
+In June 2025, more than a million Anker power banks were recalled,
+
+2
+00:00:04,875 --> 00:00:06,419
+because they could catch fire.
+
+3
+00:00:06,419 --> 00:00:10,563
+If one was sitting in your drawer, would you have known?
+
+4
+00:00:10,600 --> 00:00:11,831
+This is Recalled.
+
+5
+00:00:11,831 --> 00:00:15,383
+Type what you have, and the model number on its label.
+
+6
+00:00:15,383 --> 00:00:16,231
+Recalled.
+
+7
+00:00:16,231 --> 00:00:20,967
+It marks that exact number in the official notice, and tells you what to do.
+
+8
+00:00:21,366 --> 00:00:24,501
+Change one digit, and it no longer says recalled.
+
+9
+00:00:24,501 --> 00:00:27,937
+Plain code decides, never an AI model.
+
+10
+00:00:27,937 --> 00:00:30,758
+And it never tells you something is safe.
+
+11
+00:00:31,166 --> 00:00:35,044
+But recalls come after you buy, so it keeps watching.
+
+12
+00:00:35,044 --> 00:00:40,291
+When a new notice arrives, Convex matches it against every watch list.
+
+13
+00:00:40,291 --> 00:00:45,062
+Here I replay a real one, and the alert appears on its own.
+
+14
+00:00:45,466 --> 00:00:47,556
+And you don't need to keep the page open.
+
+15
+00:00:47,556 --> 00:00:51,805
+Photon sends the alert to Telegram, with the steps to take.
+
+16
+00:00:51,805 --> 00:00:56,483
+You can message the bot a product too, and get the same check.
+
+17
+00:00:56,816 --> 00:00:58,337
+Standing in front of a shelf?
+
+18
+00:00:58,337 --> 00:01:00,124
+Just say it.
+
+19
+00:01:00,147 --> 00:01:05,313
+DeWalt saw blade, model number DWA11060.
+
+20
+00:01:05,815 --> 00:01:08,891
+AssemblyAI writes it down, and fills in both boxes.
+
+21
+00:01:10,900 --> 00:01:12,340
+Shops have a bigger problem.
+
+22
+00:01:12,340 --> 00:01:16,333
+In the US, it is illegal to sell a recalled product, even second hand.
+
+23
+00:01:16,333 --> 00:01:18,621
+So paste a page of your stock.
+
+24
+00:01:18,621 --> 00:01:21,279
+Firecrawl reads the products, and every one is checked.
+
+25
+00:01:21,279 --> 00:01:23,066
+Then you finish,
+
+26
+00:01:24,011 --> 00:01:26,588
+and get a dated record you can print.
+
+27
+00:01:27,966 --> 00:01:32,088
+The worst failure would be a silent one: a recall list that stops updating,
+
+28
+00:01:32,088 --> 00:01:33,376
+and still looks fine.
+
+29
+00:01:33,376 --> 00:01:37,893
+So Sentry watches the daily update, and raises an alarm if it fails,
+
+30
+00:01:37,893 --> 00:01:40,005
+or never runs.
+
+31
+00:01:40,216 --> 00:01:45,475
+Recalled searches more than ten thousand US recall notices, going back to 1973.
+
+32
+00:01:45,475 --> 00:01:51,071
+The plan is simple: free for families, paid for shops and daycares.
+
+33
+00:01:51,071 --> 00:01:53,416
+Check something you own today.

@@ -30,10 +30,30 @@ Make each account, then run its command in your own terminal, in this folder. It
 ## 3. Enter
 
 - [ ] Register at https://luma.com/convex-h7da
-- [ ] Make the GitHub repo public
+- [x] GitHub repo public: https://github.com/pavanailabs/recalled
+- [x] Demo video, captions, thumbnail and app image made, in `media/`
+- [ ] Upload `media/recalled-demo.mp4` to YouTube with the text below
 - [ ] Publish the post
-- [ ] Optional: a picture for the gallery and a demo video of 3 minutes or less
-- [ ] Sign in and submit at https://buildbreak.sh/submit
+- [ ] Sign in and submit at https://buildbreak.sh/submit, with `media/app-image.png` as the app image and the YouTube link as the demo video
+
+## YouTube
+
+Files: `media/recalled-demo.mp4`, captions `media/recalled-demo.srt`, thumbnail `media/youtube-thumbnail.png`. Set it to Public or Unlisted, so the judges can open it.
+
+Title:
+
+> Recalled: is something you own recalled? (Convex Build Break)
+
+Description:
+
+> Recalled checks the model number on a product's label against more than 10,000 US recall notices, then keeps watching and sends an alert to Telegram. Shops can check a whole page of stock and print a dated record.
+>
+> Try it: https://resolute-gazelle-790.convex.site
+> Code: https://github.com/pavanailabs/recalled
+>
+> Built for Build Break with Convex, Sentry, Photon, AssemblyAI and Firecrawl.
+>
+> Notes: the recall alert is a replay of a real June 2025 notice, the shop is a made-up sample, the Sentry alarm is from a fire drill, and a few seconds of waiting are cut. The paid plan is planned, not on sale. The voice is AI-generated.
 
 ## Post
 

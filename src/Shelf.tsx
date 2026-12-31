@@ -176,6 +176,17 @@ function FromPage({ list }: { list: string }) {
       <button type="submit" disabled={busy || !url.trim()} className={BUTTON}>
         {busy ? "Starting…" : "Read the page"}
       </button>
+      <p className="text-sm text-stone-600 sm:col-span-2">
+        No shop page to hand?{" "}
+        <button
+          type="button"
+          onClick={() => setUrl(`${window.location.origin}/sample-shop.html`)}
+          className={LINK}
+        >
+          Use our sample shop page
+        </button>
+        , a made-up shop with eight things in it.
+      </p>
       {error && (
         <p role="alert" className="font-medium text-red-800 sm:col-span-2">
           {error}

@@ -23,7 +23,7 @@ No sign-up is needed.
 3. Press **Replay a real recall**. About five seconds later a real 2025 notice arrives on your list, with no reload.
 4. If you have Telegram: under **Things you are watching**, press **Alert my phone**, send the code to the bot, then replay the recall again. The alert arrives in the chat. You can also send the bot a product, such as `DeWalt saw blade DWA11060`.
 5. Open **Check a shelf**, start one, add two things, and press **Finish and get the record**.
-6. On **Check a shelf**, paste a web page that lists products and press **Read the page**.
+6. On **Check a shelf**, press **Use our sample shop page**, then **Read the page**. Three of its eight things are recalled. Any public page that lists products works too.
 7. Open **How it works** to see which partner services are switched on in this copy.
 
 ## What it uses
@@ -41,6 +41,7 @@ All of these are switched on in the live copy. In your own copy, each partner fe
 ## What is staged, and what is not working yet
 
 - **Staged:** "Replay a real recall" delivers a real notice at a staged time, to your list only. It is labelled as a replay.
+- **The sample shop page** is made up, and says so. The recalls it matches are real.
 - **A shop's page** takes half a minute or more to read, and one check takes the first 60 products. It says how many were left. The live copy reads at most 8 pages a day, to stay within free credits.
 - **Voice** has been tried live with a computer voice only: six of six items came back right.
 - **Phone alerts use Telegram only.** The chat has to write first, so nobody is messaged without asking. Tried live by one person, on December 31, 2026: linking, a replayed alert and a check by message. An alert sent days after linking has not been seen yet.
