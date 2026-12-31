@@ -7,17 +7,17 @@
 - **Repo:** private
 - **Frontend:** not deployed
 - **Convex deployment:** not deployed
-- **Components:** @convex-dev/rate-limiter, @convex-dev/workpool
+- **Components:** @convex-dev/rate-limiter, @convex-dev/static-hosting, @convex-dev/workpool
 - **Partner stack:** convex
-- **Convex features:** schema, tables, indexes, full-text search, queries, mutations, actions, crons, scheduled functions, realtime queries
+- **Convex features:** schema, tables, indexes, full-text search, queries, mutations, actions, crons, scheduled functions, HTTP actions, realtime queries, typed environment variables
 - **Auth:** none
-- **AI models:** none
+- **AI models:** none in use yet; the code names universal-3-6-pro (AssemblyAI) and glm-5.3-flash (Hedra), both off until a key is set
 - **Started:** 2026-12-29T07:13:21Z
-- **Last updated:** 2026-12-29T07:52:54Z
+- **Last updated:** 2026-12-31T04:35:04Z
 
 ## Partner evidence
 
-- **Convex:** stores every recall notice and the model codes found in it, checks an item against them inside one mutation and writes each check down, loads the feed by action a year at a time through the scheduler, re-reads it daily by cron, and searches notice names with a full-text index. Watched items and their alerts are live queries; each saved notice queues a matching job in its own transaction, run through the workpool component, and the rate-limiter component caps the public check (`convex/schema.ts`, `convex/recalls.ts`, `convex/check.ts`, `convex/match.ts`, `convex/watch.ts`, `convex/shelf.ts`, `convex/feeds.ts`, `convex/crons.ts`, `convex/convex.config.ts`, `convex/limits.ts`, `convex/pools.ts`, `src/Check.tsx`, `src/Watching.tsx`, `src/Shelf.tsx`, `src/Record.tsx`)
+- **Convex:** stores every recall notice and the model codes found in it, checks an item against them inside one mutation and writes each check down, loads the feed by action a year at a time through the scheduler, re-reads it daily by cron, and searches notice names with a full-text index. Watched items and their alerts are live queries; each saved notice queues a matching job in its own transaction, run through the workpool component, and the rate-limiter component caps the public check (`convex/schema.ts`, `convex/recalls.ts`, `convex/check.ts`, `convex/match.ts`, `convex/watch.ts`, `convex/shelf.ts`, `convex/feeds.ts`, `convex/crons.ts`, `convex/convex.config.ts`, `convex/limits.ts`, `convex/pools.ts`, `convex/http.ts`, `src/Check.tsx`, `src/Watching.tsx`, `src/Shelf.tsx`, `src/Record.tsx`)
 
 ## Log
 
@@ -71,3 +71,33 @@ browser: three things gave recalled, possible and no match, and the record showe
 the same three lines. Not checked: a phone-width screen and the printed page.
 Convex features: registered components, scheduled jobs through a workpool,
 realtime queries.
+
+### 2026-12-31 - 75c0c83
+Better matching for people who type only a name. Plurals and two-letter makers
+such as HP now count, and the maker a person names ranks first. A small table
+holds the words matching needs, so a check opens at most five full notices
+(`convex/match.ts`, `convex/schema.ts`). On 400 name-only searches the right
+notice came first in 347 and was among the five shown in 389, and a check read 27
+KB at the median (`scripts/measure-search.ts`). A notice often covers only some
+serial numbers or dates, so its own sentence saying so now appears under
+"Recalled" (`shared/codes.ts`). "Replay a real recall" delivers one real notice to
+one browser's list, live, and changes nothing for anyone else (`convex/watch.ts`,
+`src/Watching.tsx`). Checked the pages at phone width and the record on paper.
+
+### 2026-12-31 - 25e96c8
+Wrote four partner features. None has run with a real key, so none is in the
+partner stack yet, and the page hides each one until its key is set
+(`convex/features.ts`). Sentry: check-ins around the daily feed read, errors, one
+trace from a button press to a partner's answer, and reports of wrong answers
+(`convex/sentry.ts`, `src/telemetry.ts`). AssemblyAI: say the item, and plain code
+turns "A one two six three" into A1263 (`convex/listen.ts`, `shared/spoken.ts`).
+Hedra: a vision model reads the number off a label photo for the person to
+compare (`convex/label.ts`). Firecrawl: a shop's web page becomes a shelf check,
+keeping only what the page prints (`convex/site.ts`). Each paid call is capped per
+device and per day (`convex/limits.ts`). Tested with made-up replies, then run
+locally with a made-up key: the last three services refused it, the page said
+so, and a stand-in Sentry server received the errors, traces and check-ins with
+no list key or record address in them. A health address answers 503 when the
+recall list is two days old (`convex/http.ts`). The built site was served by the
+local Convex backend; nothing is deployed. Convex features: HTTP actions, typed
+environment variables, static hosting component.

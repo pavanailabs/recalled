@@ -1,0 +1,41 @@
+# Steps to submit
+
+Closes Monday, January 4, 2027, 1:29 PM IST. Nothing here has been done yet unless it is ticked.
+
+## 1. Go live
+
+- [ ] You: `npx convex login`
+- [ ] You say yes to a public deployment. Then the deploy, loading the notices and one check of the live page can be done for you.
+
+## 2. Switch the partners on
+
+Make each account, then run its command in your own terminal. It asks for the key, so the key never appears in the command or in chat.
+
+| Order | Account | Command | Cost checked December 31 |
+|---|---|---|---|
+| 1 | Sentry: new project, type React. Copy its DSN | `npx convex env set --prod SENTRY_DSN` | Free plan |
+| 2 | AssemblyAI | `npx convex env set --prod ASSEMBLYAI_API_KEY` | Free allowance, no card |
+| 3 | Firecrawl | `npx convex env set --prod FIRECRAWL_API_KEY` | 1,000 free credits a month, no card |
+| 4 | Hedra: API key from its developer console | `npx convex env set --prod HEDRA_API_KEY` | Prepaid wallet, about $10 |
+
+- [ ] In Sentry, add an uptime monitor for `https://<your deployment>.convex.site/api/health`
+- [ ] Each one is run once on the live site, then added to `hackathon.md` and the README
+
+## 3. Enter
+
+- [ ] Register at https://luma.com/convex-h7da
+- [ ] Make the GitHub repo public
+- [ ] Publish the post
+- [ ] Sign in and submit at https://buildbreak.sh/submit
+
+## Post
+
+Keep only the partners that are switched on.
+
+> Is something in your home recalled? Recalled checks the exact model number on the label against every US product recall notice since 1973, and tells you when it is not sure. Then it keeps watching, because most recalls come after you buy.
+>
+> Built for Build Break with @convex. Sentry raises an alarm if the recall feed ever goes quiet. AssemblyAI lets you say the model number, Hedra reads it off a photo, and Firecrawl checks a shop's whole page.
+>
+> [live link]
+
+Look up each partner's handle on X or LinkedIn before posting; only @convex was given by the event.

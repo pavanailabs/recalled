@@ -16,7 +16,7 @@ export default function App() {
   const onCheck = !onShelf && !onHow;
 
   const tab = (on: boolean) =>
-    `rounded-full px-3 py-1.5 text-sm font-semibold ${on ? "bg-stone-900 text-white" : "text-stone-700 hover:bg-stone-200"}`;
+    `whitespace-nowrap rounded-full px-2 py-1.5 text-sm font-semibold sm:px-3 ${on ? "bg-stone-900 text-white" : "text-stone-700 hover:bg-stone-200"}`;
 
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900 print:bg-white">
@@ -26,7 +26,7 @@ export default function App() {
             <span aria-hidden className="inline-block h-3 w-3 rounded-full bg-red-700" />
             Recalled
           </a>
-          <nav aria-label="Pages" className="flex flex-wrap gap-1">
+          <nav aria-label="Pages" className="-mx-2 flex flex-wrap sm:mx-0 sm:gap-1">
             <a href="#/" aria-current={onCheck ? "page" : undefined} className={tab(onCheck)}>
               Check one thing
             </a>

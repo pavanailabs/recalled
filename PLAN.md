@@ -35,16 +35,20 @@ A model may suggest candidates. Only code can say "Recalled".
 - **Out, decided December 29:** vehicles. The public VIN decoder names a 2019 truck "Silverado", and the public recall service lists nothing under that name but 10 recall campaigns under "Silverado 1500", so a plain lookup would answer "no match" for a truck with 10 recalls. The service that checks one VIN against open recalls is not in the public API.
 - **Out:** food recalls, the "find a dealer" feature, the Calendar booking for a car repair, anything that submits a form without the user pressing the button.
 
+## Status, December 31
+
+Built and run on this machine: checking, the watch list with live alerts, the replay, shelf checks with a printable record, the health address, and hosting on Convex. Built but never run with a real key: Sentry, AssemblyAI, Hedra, Firecrawl. Not started: WorkOS, Composio, Photon, Mastra, Anchor Browser, Revyl. Nothing is live. `SUBMIT.md` lists what is left.
+
 ## Partners and what each one does
 
 | Partner | Role | Condition |
 |---|---|---|
-| Convex | Matching in transactions, live alerts, alert workflow with escalation, feed crons, audit log by triggers, report totals, text search, lookup endpoint, file storage, hosting | None |
-| Sentry | Cron monitor on feed checks, uptime monitor, one trace per check, "wrong match" feedback, metrics and alerts on parse failures, agent monitoring, masked replay | Free plan has 1 cron and 1 uptime monitor |
-| AssemblyAI | Say what you own; hands-full shelf checks | None |
-| Hedra | Vision model reads the model code off a label photo; speech model voices alerts | The person confirms the code that was read |
-| Firecrawl | Scans a shop's catalogue; reads the remedy from the notice | None |
-| WorkOS | Shop and daycare accounts, staff roles | Audit-trail product not yet checked; the log itself lives in Convex |
+| Convex | Matching in transactions, live alerts, feed crons, text search, health address, hosting | Built. Deployment waits for a yes |
+| Sentry | Cron monitor on feed checks, uptime monitor, one trace from the button to the partner, "wrong answer" reports, errors from the feed and the matcher. No session replay: a record's page address is all it takes to read it | Built, waits for a key. Free plan has 1 cron and 1 uptime monitor |
+| AssemblyAI | Say what you own; hands-full shelf checks | Built, waits for a key |
+| Hedra | Vision model reads the model code off a label photo | Built, waits for a key. The person confirms the code that was read |
+| Firecrawl | Turns a shop's web page into a shelf check. The recall feed already carries the remedy | Built, waits for a key |
+| WorkOS | Optional account, so a list survives the browser. Never in front of a check | Not started. The Convex CLI sets it up once the project has a Convex account |
 | Composio | Gmail order confirmations, Google Sheets inventory | None |
 | Photon | Alerts and checks by text | Channels available on the free credit not yet checked |
 | Mastra | Agent that turns speech, emails and listings into brand, model and date, and asks for the label when needed | Dropped if it reduces to a single model call |
@@ -82,7 +86,11 @@ A partner goes in `hackathon.md` only after its code has run against the live se
 
 ## Costs
 
-Expected $0 to $25. Checked so far: Convex Free plan, Sentry monitor prices, the public recall feeds, Hedra. Not yet checked: AssemblyAI, Firecrawl, WorkOS, Composio, Photon, Anchor Browser, Revyl.
+Expected $0 to $25. Not yet checked: Composio, Photon, Anchor Browser, Revyl. Checked December 31: Sentry free plan, AssemblyAI free allowance with no card, Firecrawl 1,000 free credits a month with no card, WorkOS sign-in free up to 1 million users.
+
+Convex Free plan: the full recall list is about 36 MB of documents before indexes, against 500 MB. One check reads about 27 KB, against 1 GB a month, so roughly 40,000 checks a month.
+
+Every paid call has a cap for the whole app per day: 400 voice, 200 photos, 30 web pages (`convex/limits.ts`).
 
 Hedra, from its public model list on December 29: a prepaid wallet in US dollars, separate from Studio subscription credits, which do not pay for API calls. Vision model `glm-5.3` costs $1.40 per million input tokens and $4.40 per million output; `glm-5.3-flash` costs $0.15 and $0.50. Speech model `elevenlabs-flash-v2` costs 10 cents per 2,000 characters. Estimate for the week: about $4, so $10 in the wallet is enough. Not checked: the smallest amount the wallet accepts, and how many tokens one photo counts as.
 
