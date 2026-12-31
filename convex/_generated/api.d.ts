@@ -16,6 +16,7 @@ import type * as http from "../http.js";
 import type * as limits from "../limits.js";
 import type * as listen from "../listen.js";
 import type * as match from "../match.js";
+import type * as phone from "../phone.js";
 import type * as pools from "../pools.js";
 import type * as probe from "../probe.js";
 import type * as recalls from "../recalls.js";
@@ -39,6 +40,7 @@ declare const fullApi: ApiFromModules<{
   limits: typeof limits;
   listen: typeof listen;
   match: typeof match;
+  phone: typeof phone;
   pools: typeof pools;
   probe: typeof probe;
   recalls: typeof recalls;
@@ -78,4 +80,5 @@ export declare const components: {
   staticHosting: import("@convex-dev/static-hosting/_generated/component.js").ComponentApi<"staticHosting">;
   rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
   matchPool: import("@convex-dev/workpool/_generated/component.js").ComponentApi<"matchPool">;
+  photon: import("@photon-ai/convex/_generated/component.js").ComponentApi<"photon">;
 };

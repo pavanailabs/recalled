@@ -24,6 +24,13 @@ export const limits = new RateLimiter(components.rateLimiter, {
   // is looser than the public check.
   shelfLine: { kind: "token bucket", rate: 60, period: MINUTE, capacity: 30 },
 
+  // Linking a phone. A wrong code is counted twice over, so that nobody can
+  // try codes until one opens a list.
+  phoneCode: { kind: "token bucket", rate: 6, period: MINUTE, capacity: 4 },
+  phoneMessage: { kind: "token bucket", rate: 12, period: MINUTE, capacity: 8 },
+  phoneWrongCode: { kind: "token bucket", rate: 5, period: HOUR, capacity: 5 },
+  phoneWrongCodeEveryone: { kind: "fixed window", rate: 200, period: HOUR },
+
   // Calls that cost money or credits. Anyone can make them without signing in,
   // so each has a cap for the whole app per day as well as one per device.
   voicePerDevice: { kind: "token bucket", rate: 12, period: MINUTE, capacity: 6 },

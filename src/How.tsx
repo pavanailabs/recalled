@@ -4,7 +4,7 @@ import { LINK } from "./lib";
 
 /** How it works and what it is built with. Lists only what is switched on here. */
 export function How() {
-  const { voice, site, sentryDsn } = useFeatures();
+  const { voice, site, telegramBot, sentryDsn } = useFeatures();
   return (
     <>
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">How it works</h1>
@@ -41,6 +41,12 @@ export function How() {
             Raises an alarm if the daily read of the recall feed fails or never runs. A recall list
             that silently stops updating would still look right on every page. It also times each
             step, and receives your reports of wrong answers.
+          </Row>
+        )}
+        {telegramBot && (
+          <Row term="Photon">
+            Carries an alert to your phone, so you do not have to come back here to find out. It can
+            also bring a product you text to the same check. The messages in that chat are stored.
           </Row>
         )}
         {voice && (

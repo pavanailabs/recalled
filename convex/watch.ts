@@ -19,6 +19,7 @@ import {
 } from "../shared/codes";
 import { limits } from "./limits";
 import { matchItem } from "./match";
+import { tellPhones } from "./phone";
 import { MAX_CODES } from "./recalls";
 
 const MAX_ITEMS = 200;
@@ -243,7 +244,7 @@ export const remove = mutation({
 
 /**
  * Matches one item against one notice and writes the alert, if there is
- * something to tell. Returns whether there was.
+ * something to tell. Returns the alert, if it is new or raised.
  */
 async function tell(
   ctx: MutationCtx,
@@ -251,12 +252,12 @@ async function tell(
   recall: Doc<"recalls">,
   facts: RecallFacts,
   source: "feed" | "replay",
-): Promise<boolean> {
+): Promise<Id<"alerts"> | null> {
   const d = decide({ name: item.name, code: item.code }, facts);
   if (
     !worthTelling(d, item.codeNorm !== undefined, listsWholeCodes(facts.codes))
   ) {
-    return false;
+    return null;
   }
   const alert = {
     owner: item.owner,
@@ -275,16 +276,15 @@ async function tell(
     )
     .unique();
   if (!existing) {
-    await ctx.db.insert("alerts", alert);
-    return true;
+    return await ctx.db.insert("alerts", alert);
   }
   if (existing.answer === "possible" && alert.answer === "recalled") {
     // An edited notice now lists this item's code. Tell the person again,
     // even if they had put the earlier "possible" aside.
     await ctx.db.replace("alerts", existing._id, alert);
-    return true;
+    return existing._id;
   }
-  return false;
+  return null;
 }
 
 /**
@@ -326,12 +326,14 @@ export const matchNotice = internalMutation({
       for (const i of close) candidates.set(i._id, i);
     }
 
-    let told = 0;
+    const made = [];
     for (const item of candidates.values()) {
       if (item.sample) continue;
-      if (await tell(ctx, item, r, facts, "feed")) told++;
+      const alertId = await tell(ctx, item, r, facts, "feed");
+      if (alertId) made.push({ owner: item.owner, alertId });
     }
-    return told;
+    await tellPhones(ctx, recallId, made);
+    return made.length;
   },
 });
 
@@ -397,7 +399,9 @@ export const deliverReplay = internalMutation({
       .withIndex("by_recall", (q) => q.eq("recallId", r._id))
       .take(MAX_CODES);
     const facts = { nameText: r.nameText, brandText: r.brandText, codes };
-    return await tell(ctx, item, r, facts, "replay");
+    const alertId = await tell(ctx, item, r, facts, "replay");
+    if (alertId) await tellPhones(ctx, r._id, [{ owner: item.owner, alertId }]);
+    return alertId !== null;
   },
 });
 

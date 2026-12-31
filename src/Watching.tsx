@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
+import { AlertMyPhone } from "./Phone";
 import { BADGE, LINK, listKey, problem, QUIET, WORD } from "./lib";
 
 /** The button under a check result. */
@@ -140,6 +141,8 @@ export function Watching() {
           </button>
         </div>
       )}
+
+      <AlertMyPhone list={list} />
 
       <ul className="mt-4 grid grid-cols-1 gap-3">
         {mine.items.map((item) => {

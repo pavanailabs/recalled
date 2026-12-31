@@ -126,6 +126,27 @@ export default defineSchema({
     .index("by_item_recall", ["itemId", "recallId"])
     .index("by_recall", ["recallId"]),
 
+  // The chat that gets a list's alerts. One per list; a chat can have several.
+  phones: defineTable({
+    owner: v.string(),
+    // Photon's id for the conversation. Never sent to the page.
+    spaceId: v.string(),
+    linkedAt: v.number(),
+    // When an alert last failed to go out.
+    failedAt: v.optional(v.number()),
+  })
+    .index("by_owner", ["owner"])
+    .index("by_space", ["spaceId"]),
+
+  // Codes waiting to link a chat to a list. Each works once, for ten minutes.
+  phoneCodes: defineTable({
+    code: v.string(),
+    owner: v.string(),
+    expiresAt: v.number(),
+  })
+    .index("by_code", ["code"])
+    .index("by_owner", ["owner"]),
+
   // A shelf check: a shop or daycare checks a batch of things in one sitting
   // and closes it to get a dated record. Once closed it is never changed.
   shelves: defineTable({

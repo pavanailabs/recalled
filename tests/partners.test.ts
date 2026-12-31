@@ -79,6 +79,7 @@ describe("without a key", () => {
     expect(await t.query(api.features.on)).toEqual({
       voice: false,
       site: false,
+      telegramBot: null,
       sentryDsn: null,
     });
     expect(await refusal(t.action(api.listen.hear, { audio: sound(), type: "audio/webm" }))).toBe("switched_off");

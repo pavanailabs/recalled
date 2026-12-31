@@ -1,6 +1,7 @@
 import { httpRouter } from "convex/server";
 import { internal } from "./_generated/api";
 import { httpAction, internalQuery } from "./_generated/server";
+import { photon } from "./phone";
 
 const http = httpRouter();
 const STALE_AFTER_MS = 48 * 60 * 60 * 1000;
@@ -40,5 +41,9 @@ http.route({
     );
   }),
 });
+
+// Photon delivers chat messages to /api/photon/webhook. It is always there, and
+// refuses everything until the signing secret is set.
+photon().registerRoutes(http);
 
 export default http;
