@@ -1,0 +1,103 @@
+1
+00:00:01,781 --> 00:00:03,733
+It’s been in this drawer for two years.
+
+2
+00:00:05,667 --> 00:00:07,136
+In June, it was recalled.
+
+3
+00:00:07,176 --> 00:00:08,560
+It can catch fire.
+
+4
+00:00:10,250 --> 00:00:11,459
+Nobody told you.
+
+5
+00:00:12,115 --> 00:00:14,206
+For a shop, it’s worse.
+
+6
+00:00:14,333 --> 00:00:17,353
+In the US, selling a recalled product is against the law.
+
+7
+00:00:17,874 --> 00:00:19,141
+Even second-hand.
+
+8
+00:00:22,350 --> 00:00:23,606
+This is Recalled.
+
+9
+00:00:25,606 --> 00:00:27,314
+Type the number on the label.
+
+10
+00:00:27,464 --> 00:00:31,529
+It’s checked against every US consumer product recall since 1973.
+
+11
+00:00:31,957 --> 00:00:33,491
+Then it keeps watching.
+
+12
+00:00:34,895 --> 00:00:37,985
+One digit off, and it won’t say recalled.
+
+13
+00:00:38,448 --> 00:00:40,957
+It shows you the notice, and you decide.
+
+14
+00:00:41,532 --> 00:00:42,908
+Convex holds every notice,
+
+15
+00:00:42,948 --> 00:00:45,562
+and matches each new one to the things on your list.
+
+16
+00:00:47,083 --> 00:00:49,233
+Sentry watches the daily update.
+
+17
+00:00:49,359 --> 00:00:51,822
+If it stops, an alarm goes off.
+
+18
+00:00:54,431 --> 00:00:56,604
+Photon brings the alert to your phone.
+
+19
+00:00:57,647 --> 00:00:59,495
+Hands full? Say it.
+
+20
+00:00:59,899 --> 00:01:01,631
+AssemblyAI writes it down.
+
+21
+00:01:02,879 --> 00:01:05,586
+Firecrawl reads the products off a shop’s page.
+
+22
+00:01:05,921 --> 00:01:07,327
+All checked at once.
+
+23
+00:01:08,737 --> 00:01:10,457
+So at home, someone tells you.
+
+24
+00:01:12,240 --> 00:01:14,668
+And in your shop, you pull it before it’s sold,
+
+25
+00:01:14,852 --> 00:01:16,549
+with a dated record to show.
+
+26
+00:01:17,802 --> 00:01:20,300
+Recalled. Check something you own today.

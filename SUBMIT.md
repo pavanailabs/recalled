@@ -31,18 +31,18 @@ Make each account, then run its command in your own terminal, in this folder. It
 
 - [ ] Register at https://luma.com/convex-h7da
 - [x] GitHub repo public: https://github.com/pavanailabs/recalled
-- [x] Demo video, captions, thumbnail and app image made, in `media/`
-- [ ] Upload `media/recalled-demo.mp4` to YouTube with the text below
+- [x] Commercial, captions, thumbnail and app image made, in `media/`
+- [ ] Upload `media/recalled-commercial.mp4` to YouTube with the text below
 - [ ] Publish the post
 - [ ] Sign in and submit at https://buildbreak.sh/submit, with `media/app-image.png` as the app image and the YouTube link as the demo video
 
 ## YouTube
 
-Files: `media/recalled-demo.mp4`, captions `media/recalled-demo.srt`, thumbnail `media/youtube-thumbnail.png`. Set it to Public or Unlisted, so the judges can open it.
+Files: `media/recalled-commercial.mp4`, captions `media/recalled-commercial.srt`, thumbnail `media/youtube-thumbnail.png`. Set it to Public or Unlisted, so the judges can open it.
 
 Title:
 
-> Recalled: is something you own recalled? (Convex Build Break)
+> Recalled: nobody told you. Now someone does. (Convex Build Break)
 
 Description:
 
@@ -53,7 +53,7 @@ Description:
 >
 > Built for Build Break with Convex, Sentry, Photon, AssemblyAI and Firecrawl.
 >
-> Consumer products only; not vehicles, food or medicines. Notes: the recall alert is a replay of a real June 2025 notice, the shop is a made-up sample, the Sentry alarm is from a fire drill, and a few seconds of waiting are cut. The paid plan is planned, not on sale. The voice is AI-generated.
+> Consumer products only; not vehicles, food or medicines. The app screens in this film are real. The makers, products and recall notices in it are invented, waiting time is cut, and the phone notification is a drawing with the app's real alert text (alerts arrive in Telegram). The scenes are 3D renders and the voice is AI-generated.
 
 ## Post
 

@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** universal-3-6-pro (AssemblyAI)
 - **Started:** 2026-12-29T07:13:21Z
-- **Last updated:** 2026-12-31T08:31:00Z
+- **Last updated:** 2026-12-31T12:54:00Z
 
 ## Partner evidence
 
@@ -181,3 +181,13 @@ with a light look that is remembered; a finished record stays black on white
 Checked in a browser at 1440, 390 and 360 pixels, by keyboard and with reduced motion;
 measured text contrast is at least 5 to 1 in both looks. The rules that decide an answer
 did not change.
+
+### 2026-12-31 - Commercial
+Replaced the demo video with an 84-second commercial for the new look. The sets are 3D
+scenes rendered by code, with real captures of the app fixed to the phone and laptop in
+every picture. The product, makers and recall notices in it are invented and were loaded
+only into the backend on this computer; the app matched them with its normal code. The
+phone notification is a drawing with the app's real alert text, and the shop's products
+were entered by a script instead of being read by Firecrawl. `media/script.md` has the
+words and the full list. Also remade the thumbnail and app image, and stopped a long shop
+address from breaking in the middle of a shelf's heading (`src/Shelf.tsx`).

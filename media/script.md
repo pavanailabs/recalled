@@ -1,26 +1,31 @@
-# Demo video script
+# The commercial
 
-1 minute 56 seconds. The app scenes are recorded on the live site. The voice is made with ElevenLabs, which is not part of the app.
+1 minute 24 seconds. Every scene is a 3D set drawn by code and rendered with a path tracer (Blender Cycles). There are no filmed shots and no stock clips. The app screens are real captures of this app, fixed to the phone and the laptop in every picture. The music and sound effects are made in code. The voice is AI-generated with ElevenLabs. Neither Blender nor ElevenLabs is part of the app.
 
 | On screen | Voice |
 |---|---|
-| Title: the June 2025 power bank notice | In June 2025, more than a million Anker power banks were recalled, because they could catch fire. If one was sitting in your drawer, would you have known? |
-| Check one thing: Anker power bank, A1263 | This is Recalled. Type what you have, and the model number on its label. Recalled. It marks that exact number in the official notice, and tells you what to do. |
-| The same with one digit changed | Change one digit, and it no longer says recalled. Plain code decides, never an AI model. And it never tells you something is safe. |
-| Keep watching, then replay a real recall | But recalls come after you buy, so it keeps watching. When a new notice arrives, Convex matches it against every watch list. Here I replay a real one, and the alert appears on its own. |
-| Alert my phone, then the Telegram messages | And you don't need to keep the page open. Photon sends the alert to Telegram, with the steps to take. You can message the bot a product too, and get the same check. |
-| Say it | Standing in front of a shelf? Just say it. |
-| Say it (spoken into the page) | DeWalt saw blade, model number D W A, one one zero six zero. |
-| Say it: both boxes filled, then checked | AssemblyAI writes it down, and fills in both boxes. |
-| Check a shelf: the sample shop page, then the record | Shops have a bigger problem. In the US, it is illegal to sell a recalled product, even second hand. So paste a page of your stock. Firecrawl reads the products, and every one is checked. Then you finish, and get a dated record you can print. |
-| The Sentry alarm from the fire drill | The worst failure would be a silent one: a recall list that stops updating, and still looks fine. So Sentry watches the daily update, and raises an alarm if it fails, or never runs. |
-| Closing title | Recalled searches more than ten thousand US recall notices, going back to 1973. The plan is simple: free for families, paid for shops and daycares. Check something you own today. |
+| Night. A drawer opens on a torch, pliers and a power bank | It's been in this drawer for two years. |
+| Its label, close up: PB-2063. The table behind it turns red | In June, it was recalled. It can catch fire. |
+| The drawer shuts. *Nobody told you.* | Nobody told you. |
+| A second-hand shop after closing. *Even second-hand.* | For a shop, it's worse. In the US, selling a recalled product is against the law. Even second-hand. |
+| Silence, then a red light in the dark. *Recalled* | This is Recalled. |
+| A phone beside the power bank: typing the number, the answer, then *Keep watching this* | Type the number on the label. It's checked against every US consumer product recall since 1973. Then it keeps watching. |
+| Steel number wheels: 2063 becomes 2064, and red turns amber. *Possible match* | One digit off, and it won't say recalled. It shows you the notice, and you decide. |
+| Rows of metal tags; one answers. Then the alert on a laptop. *1 new recall notice* | Convex holds every notice, and matches each new one to the things on your list. |
+| A clock stops, and a warning light turns in fog. *It notices when the updates stop.* | Sentry watches the daily update. If it stops, an alarm goes off. |
+| A phone by the bed lights up. *The alert reaches you.* | Photon brings the alert to your phone. |
+| A microphone, and steel pins pushed up by the sound of a spoken line | Hands full? Say it. AssemblyAI writes it down. |
+| A laptop on the shop counter. *1 recalled, 1 possible* | Firecrawl reads the products off a shop's page. All checked at once. |
+| Morning. The same drawer, with the power bank gone. *Someone tells you.* | So at home, someone tells you. |
+| A kettle with a red tag, beside its record. *Off the shelf. On the record.* | And in your shop, you pull it before it's sold, with a dated record to show. |
+| The name, the address and the five partners | Recalled. Check something you own today. |
 
-What was arranged for the video:
+## What was arranged
 
-- The Telegram messages are pictures of the real chat, placed under a redrawn header.
-- The Sentry alarm is real. A fire drill set it off on December 31, 2026.
-- About four seconds of waiting are cut while the shop page is read.
-- "Say it" heard the video's own voice, played into the browser as its microphone.
-- The sample shop is made up. Its recalled products are real.
-- The paid plan is a plan. Nothing is charged today.
+- **The recalled products are invented.** The makers Kestrovolt and Fennimoor, the numbers PB-2063 and EK-4180, and their notices exist only on the computer that made the film. The live site does not know them.
+- **The answers are real.** The app itself matched the invented notices with its normal code, including the alert, which appeared on a watch list that was already open.
+- **Some of the page is left out.** The products hanging on the first page, the example links and the sections with real notices were hidden for the captures.
+- **The notification on the bedside phone is a drawing** that carries the app's own alert wording. Real alerts arrive in Telegram.
+- **The shop's products were entered by a script.** On the live site, Firecrawl reads them from a web page.
+- **"Say it" is a real AssemblyAI result** from the live site. It heard a computer voice, not the film's.
+- **Time is shortened.** Reading a shop's page really takes half a minute or more.
