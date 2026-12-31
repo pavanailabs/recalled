@@ -397,7 +397,12 @@ function OneShelf({ list, shelfId }: { list: string; shelfId: Id<"shelves"> }) {
         </p>
         <div className="grid items-end gap-8 lg:grid-cols-[1fr_1.1fr]">
           <div className="grid gap-3">
-            <h1 className="wide text-3xl md:text-5xl">{shelf.title}</h1>
+            {/* A shop's address is one long word, so it gets smaller type instead of a break in the middle. */}
+            <h1
+              className={`wide ${/\S{16}/.test(shelf.title) ? "text-2xl md:text-3xl" : "text-3xl md:text-5xl"}`}
+            >
+              {shelf.title}
+            </h1>
             <p className="text-soft">Started {day(shelf.startedAt)}</p>
           </div>
           <Totals s={shelf} />
