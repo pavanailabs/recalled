@@ -33,7 +33,7 @@ Make each account, then run its command in your own terminal, in this folder. It
 - [x] GitHub repo public: https://github.com/pavanailabs/recalled
 - [x] Commercial, captions, thumbnail and app image made, in `media/`
 - [x] Upload `media/recalled-commercial.mp4` to YouTube with the text below
-- [ ] Publish the post
+- [x] Publish the post (on X)
 - [x] Sign in and submit at https://buildbreak.sh/submit, with `media/app-image.png` as the app image and the YouTube link as the demo video
 
 ## YouTube
