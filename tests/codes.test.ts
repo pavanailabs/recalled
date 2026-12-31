@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  alsoCheck,
   brandOf,
   decide,
   extractCodes,
@@ -282,5 +283,34 @@ describe("the same thing said another way", () => {
     ["glass", "glass"],
   ])("%s is %s", (many, one) => {
     expect(singular(many)).toBe(one);
+  });
+});
+
+describe("alsoCheck", () => {
+  test("quotes the sentence that limits a notice to some serial numbers", () => {
+    expect(
+      alsoCheck(
+        "This recall involves power banks with model number A1263. Only model number A1263 power banks with qualifying serial numbers are included in the recall. Do not throw them away.",
+      ),
+    ).toBe(
+      "Only model number A1263 power banks with qualifying serial numbers are included in the recall.",
+    );
+  });
+
+  test("quotes a range of dates of manufacture", () => {
+    expect(alsoCheck("The saws are yellow. They were manufactured between May 15 and August 20, 2012.")).toBe(
+      "They were manufactured between May 15 and August 20, 2012.",
+    );
+  });
+
+  test("what a thing is made from is not a limit", () => {
+    expect(alsoCheck("The shirts are made from 80 percent cotton. They are green.")).toBeUndefined();
+  });
+
+  test("a long table is cut to the part that sets the limit", () => {
+    const long = `${"Model AB 100 blue ".repeat(20)}serial numbers between 100 and 900 ${"XY 200 red ".repeat(40)}end.`;
+    const out = alsoCheck(long)!;
+    expect(out.length).toBeLessThan(270);
+    expect(out).toContain("serial numbers between 100 and 900");
   });
 });

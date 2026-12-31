@@ -58,9 +58,10 @@ export function Record({ id }: { id: string }) {
         <strong>{rec.noMatch} with no match</strong>.
       </p>
 
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full border-collapse text-left text-sm">
-          <thead>
+      <div className="mt-6">
+        {/* On a phone each row becomes a short block; on paper it is a table. */}
+        <table className="block w-full border-collapse text-left text-sm sm:table print:table">
+          <thead className="hidden sm:table-header-group print:table-header-group">
             <tr className="border-b-2 border-stone-900 align-bottom">
               <th className="py-2 pr-3 font-semibold">#</th>
               <th className="py-2 pr-3 font-semibold">Thing</th>
@@ -69,21 +70,31 @@ export function Record({ id }: { id: string }) {
               <th className="py-2 font-semibold">Why</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="block sm:table-row-group print:table-row-group">
             {rec.lines.map((l, i) => (
-              <tr key={l.id} className="border-b border-stone-200 align-top">
-                <td className="py-2.5 pr-3 tabular-nums text-stone-600">{i + 1}</td>
-                <td className="py-2.5 pr-3 font-medium">{l.name}</td>
-                <td className="py-2.5 pr-3 font-mono">{l.code ?? "None given"}</td>
-                <td className="py-2.5 pr-3">
+              <tr
+                key={l.id}
+                className="block border-b border-stone-200 py-3 align-top sm:table-row sm:py-0 print:table-row"
+              >
+                <td className="hidden py-2.5 pr-3 tabular-nums text-stone-600 sm:table-cell print:table-cell">
+                  {i + 1}
+                </td>
+                <td className="block pr-3 text-base font-medium sm:table-cell sm:py-2.5 sm:text-sm print:table-cell print:py-2.5">
+                  {l.name}
+                </td>
+                <td className="block pr-3 font-mono sm:table-cell sm:py-2.5 print:table-cell print:py-2.5">
+                  {l.code ?? "None given"}
+                </td>
+                <td className="block py-1.5 pr-3 sm:table-cell sm:py-2.5 print:table-cell">
                   <span
                     className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 font-semibold ${BADGE[l.answer]}`}
                   >
                     {WORD[l.answer]}
                   </span>
                 </td>
-                <td className="py-2.5">
+                <td className="block sm:table-cell sm:py-2.5 print:table-cell print:py-2.5">
                   {l.why}
+                  {l.alsoCheck && <> The notice also says: “{l.alsoCheck}”</>}
                   {l.notices[0] && (
                     <>
                       {" "}

@@ -2,16 +2,17 @@ import { useMutation } from "convex/react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { api } from "../convex/_generated/api";
 import { BUTTON, day, deviceId, FIELD, LINK, PANEL, problem, WORD } from "./lib";
-import { KeepWatching, Watching } from "./Watching";
+import { KeepWatching, SeeItCatchOne, Watching } from "./Watching";
 
 type Outcome = Awaited<ReturnType<ReturnType<typeof useMutation<typeof api.check.item>>>>;
 type Result = Outcome["results"][number];
 
 // Real items from real notices, so a first visit has something to try.
 const EXAMPLES = [
-  { label: "A recalled saw blade", name: "DeWalt circular saw blade", code: "DWA11060" },
-  { label: "Same blade, one digit off", name: "DeWalt circular saw blade", code: "DWA11061" },
-  { label: "A swing set, no code", name: "Vuly Play swing set", code: "" },
+  { label: "Anker power bank", name: "Anker power bank", code: "A1263" },
+  { label: "The same, one digit off", name: "Anker power bank", code: "A1264" },
+  { label: "Fitbit Ionic", name: "Fitbit Ionic watch", code: "FB503" },
+  { label: "HP laptop battery, no number", name: "HP laptop battery", code: "" },
   { label: "Something not recalled", name: "bamboo cutting board", code: "XK-4410" },
 ];
 
@@ -50,6 +51,11 @@ export function Check() {
       <p className="mt-3 max-w-xl text-lg text-stone-700">
         Type what it is and the model number on its label. The answer comes from the official US
         product recall notices, and only a number written in a notice can make it “Recalled”.
+      </p>
+      <p className="mt-3 max-w-xl text-stone-600">
+        Why not just look on cpsc.gov? You can, today. This compares your exact number with every
+        notice since 1973, says when a match is not certain, and keeps looking after you close the
+        page. Recalls come months or years after you buy.
       </p>
 
       <form onSubmit={submit} className="mt-8 grid gap-4 rounded-xl border border-stone-300 bg-white p-5 shadow-sm">
@@ -104,7 +110,7 @@ export function Check() {
       )}
 
       {outcome && (
-        <section aria-live="polite" className="mt-10 grid gap-4">
+        <section aria-live="polite" className="mt-10 grid grid-cols-1 gap-4">
           <div className={`rounded-xl border-l-8 p-5 ${PANEL[outcome.answer]}`}>
             <h2 className="text-3xl font-bold tracking-tight">{WORD[outcome.answer]}</h2>
             <p className="mt-1.5 text-base">
@@ -114,6 +120,12 @@ export function Check() {
               {outcome.answer === "no_match" &&
                 `Nothing in the US product recall list matched this on ${day(outcome.checkedAt)}. That is not the same as safe: the list holds recalls only.`}
             </p>
+            {outcome.results[0]?.alsoCheck && (
+              <p className="mt-3 border-t border-red-700/30 pt-3">
+                <strong>Check one more thing.</strong> The notice also says: “
+                {outcome.results[0].alsoCheck}”
+              </p>
+            )}
           </div>
           <KeepWatching
             key={`${asked.name}|${asked.code}|${outcome.checkedAt}`}
@@ -126,6 +138,7 @@ export function Check() {
         </section>
       )}
 
+      <SeeItCatchOne />
       <Watching />
     </>
   );
@@ -160,6 +173,12 @@ function Notice({ r }: { r: Result }) {
         <p className="mt-4 rounded-md bg-stone-100 p-3">
           <span className="font-semibold">What to do: </span>
           {recall.remedy}
+          {recall.contact && (
+            <span className="mt-2 block break-words text-sm text-stone-700">
+              <span className="font-semibold">Contact: </span>
+              {recall.contact}
+            </span>
+          )}
         </p>
       )}
 
@@ -180,7 +199,8 @@ function Notice({ r }: { r: Result }) {
 /** The notice text with the matched code marked where it is written. */
 function marked(text: string, hit: Result["matchedCode"]): ReactNode {
   const short = (s: string) => (s.length > 900 ? s.slice(0, 900) + "…" : s);
-  if (!hit) return short(text);
+  // A barcode listed beside the notice has no place in its text to mark.
+  if (!hit || hit.end <= hit.start) return short(text);
   const from = Math.max(0, hit.start - 400);
   return (
     <>

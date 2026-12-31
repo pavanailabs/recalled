@@ -104,6 +104,8 @@ export async function matchItem(
       answer: d.answer,
       why: d.why,
       sharedWords: d.sharedWords,
+      // Only worth saying once the code itself matched.
+      alsoCheck: d.answer === "recalled" ? r.alsoCheck : undefined,
       matchedCode: d.matchedCode
         ? {
             raw: d.matchedCode.raw,
@@ -120,6 +122,7 @@ export async function matchItem(
         hazard: r.hazard,
         remedy: r.remedy,
         remedyOptions: r.remedyOptions,
+        contact: r.contact,
         images: r.images,
         codesToLookFor: row.lookFor,
       },

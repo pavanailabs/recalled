@@ -42,6 +42,10 @@ export default defineSchema({
     hazard: v.string(),
     remedy: v.string(),
     remedyOptions: v.array(v.string()),
+    // How to reach the maker, as the notice prints it.
+    contact: v.optional(v.string()),
+    // The notice's sentence limiting it to some serial numbers or dates.
+    alsoCheck: v.optional(v.string()),
     images: v.array(v.object({ url: v.string(), caption: v.string() })),
     // Which version of the code-finding rules read this notice.
     rules: v.optional(v.number()),
@@ -91,6 +95,8 @@ export default defineSchema({
     code: v.optional(v.string()),
     codeNorm: v.optional(v.string()),
     addedAt: v.number(),
+    // A thing put on the list by "see it catch one", not by the person.
+    sample: v.optional(v.boolean()),
   })
     .index("by_owner", ["owner"])
     .index("by_codeNorm", ["codeNorm"])
@@ -105,7 +111,12 @@ export default defineSchema({
     answer: v.union(v.literal("recalled"), v.literal("possible")),
     why: v.string(),
     matchedCode: v.optional(v.string()),
-    source: v.union(v.literal("added"), v.literal("feed")),
+    source: v.union(
+      v.literal("added"),
+      v.literal("feed"),
+      // An old notice delivered again to one list, to show what happens.
+      v.literal("replay"),
+    ),
     foundAt: v.number(),
     seenAt: v.optional(v.number()),
     dismissedAt: v.optional(v.number()),
@@ -140,6 +151,7 @@ export default defineSchema({
     code: v.optional(v.string()),
     answer,
     why: v.string(),
+    alsoCheck: v.optional(v.string()),
     // The notices behind the answer, best first.
     notices: v.array(
       v.object({

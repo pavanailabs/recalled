@@ -95,7 +95,7 @@ export const PANEL: Record<Answer, string> = {
 };
 
 export const FIELD =
-  "w-full rounded-md border border-stone-400 bg-white px-3 py-2.5 text-base text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/20";
+  "w-full rounded-md border border-stone-400 bg-white px-3 py-2.5 text-base font-normal text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/20";
 export const BUTTON =
   "rounded-md bg-stone-900 px-4 py-2.5 font-semibold text-white hover:bg-stone-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2 disabled:opacity-40";
 export const QUIET =

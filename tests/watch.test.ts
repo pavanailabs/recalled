@@ -200,3 +200,51 @@ describe("one list cannot reach another", () => {
     expect(left).toEqual([]);
   });
 });
+
+describe("see it catch one", () => {
+  test("the real notice arrives on this list a few seconds later, marked as a replay", async () => {
+    const t = fresh();
+    await t.mutation(internal.recalls.upsertBatch, { recalls: incoming });
+    await t.mutation(api.watch.startReplay, { list: MINE });
+    const before = await t.query(api.watch.mine, { list: MINE });
+    expect(before.items).toHaveLength(1);
+    expect(before.items[0]).toMatchObject({ sample: true, alerts: [] });
+
+    await settle(t);
+    const after = await t.query(api.watch.mine, { list: MINE });
+    expect(after.unseen).toBe(1);
+    expect(after.items[0].alerts[0]).toMatchObject({
+      answer: "recalled",
+      source: "replay",
+      seen: false,
+      recall: { number: "25338" },
+    });
+    expect(after.items[0].alerts[0].recall.alsoCheck).toContain("qualifying serial numbers");
+  });
+
+  test("it leaves the notice, other lists and the person's own things alone", async () => {
+    const t = fresh();
+    await t.mutation(internal.recalls.upsertBatch, { recalls: incoming });
+    await t.mutation(api.watch.add, { list: THEIRS, name: "Anker power bank", code: "A1263" });
+    await t.mutation(api.watch.add, { list: MINE, name: "Anker power bank", code: "A1263" });
+    const theirs = await t.query(api.watch.mine, { list: THEIRS });
+    await t.mutation(api.watch.startReplay, { list: MINE });
+    await settle(t);
+    expect(await t.query(api.watch.mine, { list: THEIRS })).toEqual(theirs);
+    const mine = await t.query(api.watch.mine, { list: MINE });
+    expect(mine.items.filter((i) => !i.sample)).toHaveLength(1);
+    const check = await t.mutation(api.check.item, { name: "Anker power bank", code: "A1263" });
+    expect(check.answer).toBe("recalled");
+  });
+
+  test("running it twice keeps one sample", async () => {
+    const t = fresh();
+    await t.mutation(internal.recalls.upsertBatch, { recalls: incoming });
+    await t.mutation(api.watch.startReplay, { list: MINE });
+    await t.mutation(api.watch.startReplay, { list: MINE });
+    await settle(t);
+    const { items, unseen } = await t.query(api.watch.mine, { list: MINE });
+    expect(items).toHaveLength(1);
+    expect(unseen).toBe(1);
+  });
+});

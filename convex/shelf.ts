@@ -92,6 +92,7 @@ export const addLine = mutation({
       code,
       answer: overall,
       why,
+      alsoCheck: top[0]?.alsoCheck,
       notices: top.slice(0, 3).map((t) => ({
         number: t.recall.number,
         date: t.recall.date,
@@ -185,6 +186,7 @@ async function linesOf(ctx: QueryCtx, shelfId: Id<"shelves">) {
     code: l.code ?? null,
     answer: l.answer,
     why: l.why,
+    alsoCheck: l.alsoCheck ?? null,
     notices: l.notices,
     at: l.at,
   }));

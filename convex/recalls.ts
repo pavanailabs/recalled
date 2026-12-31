@@ -3,7 +3,13 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, query, type MutationCtx } from "./_generated/server";
 import { matchPool } from "./pools";
-import { brandOf, extractCodes, RULES_VERSION } from "../shared/codes";
+import {
+  alsoCheck,
+  brandOf,
+  extractCodes,
+  normalizeCode,
+  RULES_VERSION,
+} from "../shared/codes";
 
 // The most codes kept for one notice. A few notices list hundreds.
 export const MAX_CODES = 600;
@@ -20,6 +26,8 @@ const incoming = v.object({
   hazard: v.string(),
   remedy: v.string(),
   remedyOptions: v.array(v.string()),
+  contact: v.optional(v.string()),
+  upcs: v.optional(v.array(v.string())),
   images: v.array(v.object({ url: v.string(), caption: v.string() })),
 });
 
@@ -92,13 +100,22 @@ export const upsertBatch = internalMutation({
       }
 
       const found = extractCodes(r.description);
+      // Barcodes the agency lists beside the text.
+      const { makers, upcs, contact, ...rest } = r;
+      const inText = new Set(found.map((c) => c.kind + c.norm));
+      for (const raw of new Set(upcs ?? [])) {
+        const norm = normalizeCode(raw);
+        if (norm.length < 8 || inText.has("upc" + norm)) continue;
+        found.push({ raw, norm, kind: "upc", start: 0, end: 0, weak: false });
+      }
       const kept = found.slice(0, MAX_CODES);
-      const { makers, ...rest } = r;
       const doc = {
         source: "cpsc" as const,
         ...rest,
         nameText: [r.title, ...r.productNames, ...makers].join(" "),
         brandText: brandOf(r.title, makers),
+        contact: contact || undefined,
+        alsoCheck: alsoCheck(r.description),
         rules: RULES_VERSION,
         modelCodeCount: found.filter((c) => c.kind === "model").length,
         codesCut: found.length > kept.length,

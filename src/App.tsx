@@ -15,7 +15,7 @@ export default function App() {
     `rounded-full px-3 py-1.5 text-sm font-semibold ${on ? "bg-stone-900 text-white" : "text-stone-700 hover:bg-stone-200"}`;
 
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900">
+    <div className="min-h-screen bg-stone-50 text-stone-900 print:bg-white">
       <header className="border-b border-stone-200 bg-white print:hidden">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <a href="#/" className="flex items-center gap-2 text-xl font-bold tracking-tight">
@@ -33,7 +33,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
+      <main className="mx-auto max-w-3xl px-4 py-10 print:max-w-none print:p-0 sm:py-14">
         {page === "shelf" ? <Shelf id={id} /> : page === "record" ? <Record id={id} /> : <Check />}
 
         <footer className="mt-16 border-t border-stone-200 pt-5 text-sm text-stone-600 print:hidden">

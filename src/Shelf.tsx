@@ -4,6 +4,12 @@ import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { BADGE, BUTTON, day, FIELD, LINK, listKey, problem, WORD } from "./lib";
 
+// The US Consumer Product Safety Commission's own pages, read December 31, 2026.
+const RESALE =
+  "https://www.cpsc.gov/Business--Manufacturing/Business-Education/ResaleThrift-Stores-Information-Center";
+const RESALE_LAW = `${RESALE}/Stop-Online-Sale-of-Recalled-Products`;
+const WHO_IT_COVERS = RESALE;
+
 /** The shelf-check pages: the list of checks, or one check when `id` is given. */
 export function Shelf({ id }: { id: string }) {
   const list = listKey();
@@ -55,6 +61,17 @@ function Shelves({ list }: { list: string }) {
         For a resale shop taking in stock, or a daycare going room by room. Check each thing, then
         finish to get a dated record of what was checked and what the recall list said.
       </p>
+      <p className="mt-3 max-w-xl text-stone-700">
+        In the US it is{" "}
+        <a href={RESALE_LAW} target="_blank" rel="noreferrer" className={LINK}>
+          illegal to sell any recalled product
+        </a>
+        , and the agency says its laws cover{" "}
+        <a href={WHO_IT_COVERS} target="_blank" rel="noreferrer" className={LINK}>
+          thrift stores, consignment stores and charities
+        </a>{" "}
+        too.
+      </p>
 
       <form onSubmit={(e) => void begin(e)} className="mt-8 grid gap-4 rounded-xl border border-stone-300 bg-white p-5 shadow-sm sm:grid-cols-[1fr_auto] sm:items-end">
         <label className="grid gap-1.5 text-sm font-semibold">
@@ -82,7 +99,7 @@ function Shelves({ list }: { list: string }) {
           <h2 id="earlier" className="text-2xl font-bold tracking-tight">
             Your shelf checks
           </h2>
-          <ul className="mt-4 grid gap-3">
+          <ul className="mt-4 grid grid-cols-1 gap-3">
             {mine.map((s) => (
               <li key={s.id} className="rounded-xl border border-stone-300 bg-white p-5 shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -216,7 +233,7 @@ function OneShelf({ list, shelfId }: { list: string; shelfId: Id<"shelves"> }) {
         </p>
       )}
 
-      <ol className="mt-6 grid gap-2" aria-live="polite">
+      <ol className="mt-6 grid grid-cols-1 gap-2" aria-live="polite">
         {shelf.lines.map((l) => (
           <li
             key={l.id}
@@ -232,6 +249,11 @@ function OneShelf({ list, shelfId }: { list: string; shelfId: Id<"shelves"> }) {
               </span>
             </div>
             <p className="mt-1 text-sm text-stone-700">{l.why}</p>
+            {l.alsoCheck && (
+              <p className="mt-1 text-sm text-stone-700">
+                <span className="font-semibold">Check one more thing: </span>“{l.alsoCheck}”
+              </p>
+            )}
             {l.notices[0] && (
               <p className="mt-1 text-sm">
                 <a href={l.notices[0].url} target="_blank" rel="noreferrer" className={LINK}>

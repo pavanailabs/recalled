@@ -5,7 +5,7 @@
 
 // Raise this when the rules below change. Convex stores it with each notice
 // and finds a notice's codes again when its number is behind.
-export const RULES_VERSION = 4;
+export const RULES_VERSION = 5;
 
 // "part" is the start or end of a code, from notices that say "model numbers
 // beginning with AB12". It can never make an item "recalled" by itself.
@@ -17,7 +17,10 @@ export type FoundCode = {
   /** Upper case, letters and digits only. Two codes match when these are equal. */
   norm: string;
   kind: CodeKind;
-  /** Where `raw` sits in the notice text, so the screen can point at it. */
+  /**
+   * Where `raw` sits in the notice text, so the screen can point at it. Both
+   * are 0 for a barcode the agency lists beside the text instead of in it.
+   */
   start: number;
   end: number;
   /** Short or digits-only codes are easy to share between unrelated products. */
@@ -202,6 +205,35 @@ export function extractCodes(text: string): FoundCode[] {
   return out;
 }
 
+// A serial number, lot or date of manufacture next to words that set a limit.
+const LIMIT_CODE =
+  /\b(?:serial|lot|batch|date|production|manufactur(?:e|ing))\s+(?:numbers?|codes?|dates?|nos?\.)/i;
+const LIMIT_WORD =
+  /\b(?:only|between|through|qualifying|beginning|starting|ending|begins?|starts?|ends?|rang(?:e|es|ing)|prior|before|after|lower|higher|following|affected|includ(?:e|es|ed)|with\s+(?:an?\s+|the\s+)?(?:serial|lot|batch|date|production))\b/i;
+const LIMIT_MADE =
+  /\b(?:manufactured|made|produced)\s+(?:between|from|before|prior\s+to|after|during|in|on)\s+(?:the\s+)?(?:(?:19|20)\d\d|\d{1,2}[/-]\d|early|late|mid|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i;
+
+/**
+ * Many notices cover only some of the things with a given model number: "only
+ * with qualifying serial numbers", "manufactured between May and August 2012".
+ * Returns the notice's own sentence that says so, so that a person who is told
+ * "recalled" is also told what else to compare.
+ */
+export function alsoCheck(text: string): string | undefined {
+  const sentences = text.replace(/\s+/g, " ").split(/(?<=[a-z0-9)][.!?])\s+(?=[A-Z])/);
+  const found = sentences.find(
+    (s) => (LIMIT_CODE.test(s) && LIMIT_WORD.test(s)) || LIMIT_MADE.test(s),
+  );
+  if (!found) return undefined;
+  const s = found.trim();
+  if (s.length <= 260) return s;
+  // A long table of codes: keep the part that sets the limit.
+  const at = Math.max(0, (LIMIT_CODE.exec(s) ?? LIMIT_MADE.exec(s))!.index - 90);
+  const from = at === 0 ? 0 : s.indexOf(" ", at) + 1;
+  const to = s.lastIndexOf(" ", from + 250);
+  return `${from > 0 ? "…" : ""}${s.slice(from, to)}…`;
+}
+
 const STOP = new Set([
   "the", "and", "for", "with", "due", "risk", "recall", "recalls", "recalled",
   "hazard", "hazards", "injury", "serious", "death", "fire", "burn", "fall",
@@ -327,7 +359,10 @@ export function decide(item: ItemAsked, recall: RecallFacts): Decision {
   if (hit && (!hit.weak || (sharedWords.length >= 2 && sameMaker))) {
     return {
       answer: "recalled",
-      why: `The code ${hit.raw} is written in this recall notice.`,
+      why:
+        hit.end > hit.start
+          ? `The code ${hit.raw} is written in this recall notice.`
+          : `The barcode ${hit.raw} is listed for this recall.`,
       matchedCode: hit,
       sharedWords,
       sharedBrand,

@@ -1,4 +1,5 @@
 import { ConvexError, v } from "convex/values";
+import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import {
   internalMutation,
@@ -13,6 +14,7 @@ import {
   plural,
   type Decision,
   type FoundCode,
+  type RecallFacts,
 } from "../shared/codes";
 import { limits } from "./limits";
 import { matchItem } from "./match";
@@ -148,6 +150,8 @@ export const mine = query({
             title: r.title,
             url: r.url,
             remedy: r.remedy,
+            contact: r.contact ?? null,
+            alsoCheck: a.answer === "recalled" ? (r.alsoCheck ?? null) : null,
             image: r.images[0]?.url ?? null,
           },
         });
@@ -162,6 +166,7 @@ export const mine = query({
         name: item.name,
         code: item.code ?? null,
         addedAt: item.addedAt,
+        sample: item.sample ?? false,
         alerts: shown,
       });
     }
@@ -213,6 +218,15 @@ export const dismiss = mutation({
   },
 });
 
+async function forgetItem(ctx: MutationCtx, itemId: Id<"items">) {
+  const alerts = await ctx.db
+    .query("alerts")
+    .withIndex("by_item_recall", (q) => q.eq("itemId", itemId))
+    .take(500);
+  for (const a of alerts) await ctx.db.delete("alerts", a._id);
+  await ctx.db.delete("items", itemId);
+}
+
 /** Stops watching a thing and forgets what matched it. */
 export const remove = mutation({
   args: { list: v.string(), itemId: v.id("items") },
@@ -222,14 +236,55 @@ export const remove = mutation({
     if (!item || item.owner !== owner) {
       throw new ConvexError({ kind: "not_found" as const });
     }
-    const alerts = await ctx.db
-      .query("alerts")
-      .withIndex("by_item_recall", (q) => q.eq("itemId", item._id))
-      .take(500);
-    for (const a of alerts) await ctx.db.delete("alerts", a._id);
-    await ctx.db.delete("items", item._id);
+    await forgetItem(ctx, item._id);
   },
 });
+
+/**
+ * Matches one item against one notice and writes the alert, if there is
+ * something to tell. Returns whether there was.
+ */
+async function tell(
+  ctx: MutationCtx,
+  item: Doc<"items">,
+  recall: Doc<"recalls">,
+  facts: RecallFacts,
+  source: "feed" | "replay",
+): Promise<boolean> {
+  const d = decide({ name: item.name, code: item.code }, facts);
+  if (
+    !worthTelling(d, item.codeNorm !== undefined, listsWholeCodes(facts.codes))
+  ) {
+    return false;
+  }
+  const alert = {
+    owner: item.owner,
+    itemId: item._id,
+    recallId: recall._id,
+    answer: d.answer === "recalled" ? ("recalled" as const) : ("possible" as const),
+    why: d.why,
+    matchedCode: d.matchedCode?.raw,
+    source,
+    foundAt: Date.now(),
+  };
+  const existing = await ctx.db
+    .query("alerts")
+    .withIndex("by_item_recall", (q) =>
+      q.eq("itemId", item._id).eq("recallId", recall._id),
+    )
+    .unique();
+  if (!existing) {
+    await ctx.db.insert("alerts", alert);
+    return true;
+  }
+  if (existing.answer === "possible" && alert.answer === "recalled") {
+    // An edited notice now lists this item's code. Tell the person again,
+    // even if they had put the earlier "possible" aside.
+    await ctx.db.replace("alerts", existing._id, alert);
+    return true;
+  }
+  return false;
+}
 
 /**
  * Matches one notice against every watched item. Queued by `upsertBatch` for
@@ -245,7 +300,6 @@ export const matchNotice = internalMutation({
       .withIndex("by_recall", (q) => q.eq("recallId", recallId))
       .take(MAX_CODES);
     const facts = { nameText: r.nameText, brandText: r.brandText, codes };
-    const listsCodes = listsWholeCodes(codes);
 
     // Watched items with a code the notice lists, then items with a close name.
     const candidates = new Map<Id<"items">, Doc<"items">>();
@@ -271,46 +325,77 @@ export const matchNotice = internalMutation({
       for (const i of close) candidates.set(i._id, i);
     }
 
-    const now = Date.now();
     let told = 0;
     for (const item of candidates.values()) {
-      const d = decide({ name: item.name, code: item.code }, facts);
-      if (!worthTelling(d, item.codeNorm !== undefined, listsCodes)) continue;
-      const answer = d.answer === "recalled" ? "recalled" : "possible";
-      const existing = await ctx.db
-        .query("alerts")
-        .withIndex("by_item_recall", (q) =>
-          q.eq("itemId", item._id).eq("recallId", recallId),
-        )
-        .unique();
-      if (!existing) {
-        await ctx.db.insert("alerts", {
-          owner: item.owner,
-          itemId: item._id,
-          recallId,
-          answer,
-          why: d.why,
-          matchedCode: d.matchedCode?.raw,
-          source: "feed",
-          foundAt: now,
-        });
-        told++;
-      } else if (existing.answer === "possible" && answer === "recalled") {
-        // An edited notice now lists this item's code. Tell the person again,
-        // even if they had put the earlier "possible" aside.
-        await ctx.db.replace("alerts", existing._id, {
-          owner: existing.owner,
-          itemId: existing.itemId,
-          recallId,
-          answer,
-          why: d.why,
-          matchedCode: d.matchedCode?.raw,
-          source: "feed",
-          foundAt: now,
-        });
-        told++;
-      }
+      if (item.sample) continue;
+      if (await tell(ctx, item, r, facts, "feed")) told++;
     }
     return told;
+  },
+});
+
+// The notice that "see it catch one" delivers: Anker's PowerCore 10000 power
+// bank, recalled on June 12, 2025.
+const REPLAY = { number: "25338", name: "Anker power bank", code: "A1263" };
+const REPLAY_AFTER_MS = 5000;
+
+/**
+ * "See it catch one." Puts a power bank on this list as if it had been added
+ * before its recall, and queues the real notice to be matched against it a few
+ * seconds later by the same code that handles a new notice. It touches this
+ * list only, and the alert it makes is marked as a replay.
+ */
+export const startReplay = mutation({
+  args: { list: v.string() },
+  handler: async (ctx, args) => {
+    const owner = listKey(args.list);
+    const { ok, retryAfter } = await limits.limit(ctx, "addToList", { key: owner });
+    if (!ok) {
+      throw new ConvexError({
+        kind: "slow_down" as const,
+        seconds: Math.max(1, Math.ceil(retryAfter / 1000)),
+      });
+    }
+    const mine = await ctx.db
+      .query("items")
+      .withIndex("by_owner", (q) => q.eq("owner", owner))
+      .take(MAX_ITEMS);
+    for (const old of mine.filter((i) => i.sample)) await forgetItem(ctx, old._id);
+    if (mine.filter((i) => !i.sample).length >= MAX_ITEMS) {
+      throw new ConvexError({ kind: "list_full" as const, most: MAX_ITEMS });
+    }
+    const itemId = await ctx.db.insert("items", {
+      owner,
+      name: REPLAY.name,
+      code: REPLAY.code,
+      codeNorm: normalizeCode(REPLAY.code),
+      addedAt: Date.now(),
+      sample: true,
+    });
+    await ctx.scheduler.runAfter(REPLAY_AFTER_MS, internal.watch.deliverReplay, {
+      itemId,
+    });
+    return { itemId, seconds: REPLAY_AFTER_MS / 1000 };
+  },
+});
+
+export const deliverReplay = internalMutation({
+  args: { itemId: v.id("items") },
+  handler: async (ctx, { itemId }): Promise<boolean> => {
+    const item = await ctx.db.get("items", itemId);
+    if (!item) return false;
+    const r = await ctx.db
+      .query("recalls")
+      .withIndex("by_source_number", (q) =>
+        q.eq("source", "cpsc").eq("number", REPLAY.number),
+      )
+      .unique();
+    if (!r) return false;
+    const codes = await ctx.db
+      .query("recallCodes")
+      .withIndex("by_recall", (q) => q.eq("recallId", r._id))
+      .take(MAX_CODES);
+    const facts = { nameText: r.nameText, brandText: r.brandText, codes };
+    return await tell(ctx, item, r, facts, "replay");
   },
 });

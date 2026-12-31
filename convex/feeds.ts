@@ -20,6 +20,8 @@ type CpscRecall = {
   Hazards?: Array<{ Name?: string }>;
   Remedies?: Array<{ Name?: string }>;
   RemedyOptions?: Array<{ Option?: string }>;
+  ConsumerContact?: string;
+  ProductUPCs?: Array<{ UPC?: string }>;
   Images?: Array<{ URL?: string; Caption?: string }>;
 };
 
@@ -41,6 +43,8 @@ function shape(r: CpscRecall) {
     remedyOptions: (r.RemedyOptions ?? [])
       .map((o) => o.Option ?? "")
       .filter(Boolean),
+    contact: (r.ConsumerContact ?? "").trim(),
+    upcs: (r.ProductUPCs ?? []).map((u) => (u.UPC ?? "").trim()).filter(Boolean),
     images: (r.Images ?? [])
       .filter((i) => i.URL)
       .slice(0, 6)

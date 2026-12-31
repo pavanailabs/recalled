@@ -171,3 +171,26 @@ describe("limits on checking", () => {
     expect(written.length).toBe(11);
   });
 });
+
+describe("what comes with the answer", () => {
+  test("a notice limited to some serial numbers says so, and only when the code matched", async () => {
+    const t = await loaded();
+    const hit = await t.mutation(api.check.item, { name: "Anker power bank", code: "A1263" });
+    expect(hit.answer).toBe("recalled");
+    expect(hit.results[0].alsoCheck).toContain("qualifying serial numbers");
+    const near = await t.mutation(api.check.item, { name: "Anker power bank", code: "A1264" });
+    expect(near.answer).toBe("possible");
+    expect(near.results[0].alsoCheck).toBeUndefined();
+  });
+
+  test("a barcode listed beside the notice counts as written in it", async () => {
+    const t = await loaded();
+    const crib = incoming.filter((r) => r.number === "23775");
+    await t.mutation(internal.recalls.upsertBatch, {
+      recalls: crib.map((r) => ({ ...r, lastPublished: "2027-01-02", upcs: ["840059614922"] })),
+    });
+    const out = await t.mutation(api.check.item, { name: "", code: "8 40059 61492 2" });
+    expect(out.answer).toBe("recalled");
+    expect(out.results[0].why).toContain("barcode");
+  });
+});
