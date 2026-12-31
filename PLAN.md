@@ -37,7 +37,7 @@ A model may suggest candidates. Only code can say "Recalled".
 
 ## Status, December 31
 
-Built and run on this machine: checking, the watch list with live alerts, the replay, shelf checks with a printable record, the health address, and hosting on Convex. Sentry is live, and a fire drill raised its alarm. Built but never run with a real key: AssemblyAI, Hedra, Firecrawl. Not started: WorkOS, Composio, Photon, Mastra, Anchor Browser, Revyl. Live since December 31 at https://resolute-gazelle-790.convex.site, with Sentry switched on. `SUBMIT.md` lists what is left.
+Built and run on this machine: checking, the watch list with live alerts, the replay, shelf checks with a printable record, the health address, and hosting on Convex. Sentry is live, and a fire drill raised its alarm. AssemblyAI is live too. Built but never run with a real key: Hedra, Firecrawl. Not started: WorkOS, Composio, Photon, Mastra, Anchor Browser, Revyl. Live since December 31 at https://resolute-gazelle-790.convex.site, with Sentry and AssemblyAI switched on. `SUBMIT.md` lists what is left.
 
 ## Partners and what each one does
 
@@ -45,7 +45,7 @@ Built and run on this machine: checking, the watch list with live alerts, the re
 |---|---|---|
 | Convex | Matching in transactions, live alerts, feed crons, text search, health address, hosting | Built and live |
 | Sentry | Cron monitor on feed checks, uptime monitor, one trace from the button to the partner, "wrong answer" reports, errors from the feed and the matcher. No session replay: a record's page address is all it takes to read it | Live, except the uptime monitor. Free plan has 1 cron and 1 uptime monitor |
-| AssemblyAI | Say what you own; hands-full shelf checks | Built, waits for a key |
+| AssemblyAI | Say what you own; hands-full shelf checks | Live |
 | Hedra | Vision model reads the model code off a label photo | Built, waits for a key. The person confirms the code that was read |
 | Firecrawl | Turns a shop's web page into a shelf check. The recall feed already carries the remedy | Built, waits for a key |
 | WorkOS | Optional account, so a list survives the browser. Never in front of a check | Not started. The Convex CLI sets it up once the project has a Convex account |

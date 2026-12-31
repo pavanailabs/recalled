@@ -96,7 +96,7 @@ function Say({ onFill }: { onFill: Fill }) {
       </button>
       <p role="status" className="text-sm text-stone-600">
         {state === "listening" && "Such as “Fitbit Ionic, model F B five zero three”."}
-        {state === "idle" && heard && <>Heard: “{heard}”. Check the boxes below.</>}
+        {state === "idle" && heard && <>Heard: “{heard}” Check the boxes below.</>}
       </p>
       {error && (
         <p role="alert" className="text-sm font-medium text-red-800">

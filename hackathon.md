@@ -8,16 +8,17 @@
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://resolute-gazelle-790.convex.cloud
 - **Components:** @convex-dev/rate-limiter, @convex-dev/static-hosting, @convex-dev/workpool
-- **Partner stack:** convex, sentry
+- **Partner stack:** convex, assemblyai, sentry
 - **Convex features:** schema, tables, indexes, full-text search, queries, mutations, actions, crons, scheduled functions, HTTP actions, realtime queries, typed environment variables
 - **Auth:** none
-- **AI models:** none in use yet; the code names universal-3-6-pro (AssemblyAI) and glm-5.3-flash (Hedra), both off until a key is set
+- **AI models:** universal-3-6-pro (AssemblyAI); the code also names glm-5.3-flash (Hedra), off until its key is set
 - **Started:** 2026-12-29T07:13:21Z
-- **Last updated:** 2026-12-31T06:00:00Z
+- **Last updated:** 2026-12-31T06:15:00Z
 
 ## Partner evidence
 
 - **Convex:** stores every recall notice and the model codes found in it, checks an item against them inside one mutation and writes each check down, loads the feed by action a year at a time through the scheduler, re-reads it daily by cron, and searches notice names with a full-text index. Watched items and their alerts are live queries; each saved notice queues a matching job in its own transaction, run through the workpool component, and the rate-limiter component caps the public check (`convex/schema.ts`, `convex/recalls.ts`, `convex/check.ts`, `convex/match.ts`, `convex/watch.ts`, `convex/shelf.ts`, `convex/feeds.ts`, `convex/crons.ts`, `convex/convex.config.ts`, `convex/limits.ts`, `convex/pools.ts`, `convex/http.ts`, `src/Check.tsx`, `src/Watching.tsx`, `src/Shelf.tsx`, `src/Record.tsx`)
+- **AssemblyAI:** writes down a spoken item in one request, listening for the makers recalled most often and the ones in the newest notices; plain code then splits it into a name and a model number for the person to correct (`convex/listen.ts`, `shared/spoken.ts`, `src/Assist.tsx`)
 - **Sentry:** a cron monitor watches the daily read of the recall feed and raises an issue when it fails or never runs; errors from Convex functions, traces of what people press, and "This answer looks wrong" reports go to the same project. Convex sends over plain HTTP, the browser through the React SDK, with list keys and record addresses removed first (`convex/sentry.ts`, `convex/feeds.ts`, `convex/watch.ts`, `src/telemetry.ts`, `src/Monitor.tsx`, `src/Wrong.tsx`, `shared/scrub.ts`)
 
 ## Log
@@ -123,3 +124,12 @@ that, read 54 notices and turned the monitor healthy again. A check on the live
 page showed up as a trace, and a test "This answer looks wrong" report arrived,
 though Sentry's filter put that test message in Spam (`src/telemetry.ts`,
 `src/Wrong.tsx`). Not yet seen: a check-in from the schedule itself.
+
+### 2026-12-31 - AssemblyAI live
+Switched voice on for the live site. Six spoken items, read by a computer voice,
+all came back with the right name and model number in 1.4 to 1.8 seconds, such as
+"D W A one one zero six zero" as DWA11060 and "C M twelve hundred" as CM1200
+(`convex/listen.ts`, `shared/spoken.ts`). Then the page's own button was pressed in
+a browser fed one of those recordings: both boxes filled and the check answered
+"Recalled" (`src/Assist.tsx`). Not tried yet: a real person, an accent, or a noisy
+room.

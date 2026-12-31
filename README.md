@@ -39,7 +39,8 @@ Each partner feature is off, and hidden on the page, until its key is set.
 ## What is staged, and what is not working yet
 
 - **Staged:** "Replay a real recall" delivers a real notice at a staged time, to your list only. It is labelled as a replay.
-- **Not run yet with a real key:** AssemblyAI, Hedra and Firecrawl. Their code is tested against made-up replies. With a wrong key, all three refused the request and the page said so.
+- **Not run yet with a real key:** Hedra and Firecrawl. Their code is tested against made-up replies. With a wrong key, both refused the request and the page said so.
+- **Voice** has been tried live with a computer voice only: six of six items came back right.
 - **Alerts show on the page only.** Nothing is sent by email or text.
 - **No accounts.** A list belongs to one browser, and clearing its data loses the list.
 - **About half of all notices print no model number,** so for those the answer can only be "Possible match".

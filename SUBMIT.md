@@ -21,6 +21,7 @@ Make each account, then run its command in your own terminal, in this folder. It
 
 - [ ] In Sentry, add an uptime monitor for `https://resolute-gazelle-790.convex.site/api/health`
 - [x] Sentry key set, December 31
+- [x] AssemblyAI key set and tested live, December 31
 - [x] Fire drill, December 31: `npx convex run --deployment resolute-gazelle-790 feeds:drill` sends one failed check, and an issue should appear in Sentry. Take a screenshot. The next daily check, 9:00 PM IST, clears it
 - [ ] Each one is run once on the live site, then added to `hackathon.md` and the README
 
