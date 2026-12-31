@@ -31,7 +31,8 @@ export const limits = new RateLimiter(components.rateLimiter, {
   photoPerDevice: { kind: "token bucket", rate: 6, period: MINUTE, capacity: 4 },
   photoEveryone: { kind: "fixed window", rate: 200, period: DAY },
   sitePerDevice: { kind: "token bucket", rate: 4, period: HOUR, capacity: 2 },
-  siteEveryone: { kind: "fixed window", rate: 30, period: DAY },
+  // About 5 credits a page, from 1,000 free a month.
+  siteEveryone: { kind: "fixed window", rate: 8, period: DAY },
 });
 
 /** A browser's made-up id, or one shared bucket for anything else. */

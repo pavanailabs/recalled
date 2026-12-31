@@ -10,8 +10,10 @@ import { listKey } from "./watch";
 const FIRECRAWL = "https://api.firecrawl.dev/v2/scrape";
 const MAX_PRODUCTS = 60;
 const BATCH = 5;
+// Longer than the read can take, so this only fires when it died.
+const GIVE_UP_MS = 5 * 60 * 1000;
 
-/** A public web address, without its query or anything after "#". */
+/** A public web address, without anything after "#", or null. */
 export function pageAddress(typed: string): string | null {
   const text = typed.trim();
   let url: URL;
@@ -97,6 +99,7 @@ export const start = mutation({
       page: { url, state: "reading" },
     });
     await ctx.scheduler.runAfter(0, internal.site.read, { shelfId, url });
+    await ctx.scheduler.runAfter(GIVE_UP_MS, internal.site.giveUp, { shelfId });
     return shelfId;
   },
 });
@@ -195,6 +198,16 @@ export const addFound = internalMutation({
       if (!shelf || shelf.closedAt) return;
       await writeLine(ctx, shelf, p.name, p.code);
     }
+  },
+});
+
+/** Convex does not retry an action that dies, and a shelf still "reading" cannot be finished. */
+export const giveUp = internalMutation({
+  args: { shelfId: v.id("shelves") },
+  handler: async (ctx, { shelfId }) => {
+    const shelf = await ctx.db.get("shelves", shelfId);
+    if (shelf?.page?.state !== "reading") return;
+    await ctx.db.patch("shelves", shelfId, { page: { url: shelf.page.url, state: "failed" } });
   },
 });
 

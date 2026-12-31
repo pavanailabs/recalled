@@ -90,7 +90,7 @@ Expected $0 to $25. Not yet checked: Composio, Photon, Anchor Browser, Revyl. Ch
 
 Convex Free plan: the full recall list is about 36 MB of documents before indexes, against 500 MB. One check reads about 27 KB, against 1 GB a month, so roughly 40,000 checks a month.
 
-Every paid call has a cap for the whole app per day: 400 voice, 200 photos, 30 web pages (`convex/limits.ts`).
+Every paid call has a cap for the whole app per day: 400 voice, 200 photos, 8 web pages (`convex/limits.ts`).
 
 Hedra, from its public model list on December 29: a prepaid wallet in US dollars, separate from Studio subscription credits, which do not pay for API calls. Vision model `glm-5.3` costs $1.40 per million input tokens and $4.40 per million output; `glm-5.3-flash` costs $0.15 and $0.50. Speech model `elevenlabs-flash-v2` costs 10 cents per 2,000 characters. Estimate for the week: about $4, so $10 in the wallet is enough. Not checked: the smallest amount the wallet accepts, and how many tokens one photo counts as.
 

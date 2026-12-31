@@ -159,6 +159,20 @@ export const backfill = internalAction({
 });
 
 /**
+ * A fire drill: reports a failed daily check without touching the feed, to see
+ * that Sentry raises the alarm. The next real check clears it. Run by hand.
+ */
+export const drill = internalAction({
+  args: {},
+  handler: async (): Promise<{ sent: boolean }> => {
+    const id = checkInId();
+    await checkIn("in_progress", id);
+    await reportError("feeds.drill", new Error("Drill: the recall feed was not read"));
+    return { sent: await checkIn("error", id) };
+  },
+});
+
+/**
  * Shows a real notice arriving: forgets it, then reads its day from the feed
  * again, so it is saved and matched exactly as a new notice is. Nothing about
  * the notice is made up. Run by hand; the public cannot call it.

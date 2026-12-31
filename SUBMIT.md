@@ -19,6 +19,7 @@ Make each account, then run its command in your own terminal. It asks for the ke
 | 4 | Hedra: API key from its developer console | `npx convex env set --prod HEDRA_API_KEY` | Prepaid wallet, about $10 |
 
 - [ ] In Sentry, add an uptime monitor for `https://<your deployment>.convex.site/api/health`
+- [ ] Fire drill: `npx convex run --prod feeds:drill` sends one failed check, and an issue should appear in Sentry. Take a screenshot. The next daily check, 9:00 PM IST, clears it
 - [ ] Each one is run once on the live site, then added to `hackathon.md` and the README
 
 ## 3. Enter
@@ -26,11 +27,22 @@ Make each account, then run its command in your own terminal. It asks for the ke
 - [ ] Register at https://luma.com/convex-h7da
 - [ ] Make the GitHub repo public
 - [ ] Publish the post
+- [ ] Optional: a picture for the gallery and a demo video of 3 minutes or less
 - [ ] Sign in and submit at https://buildbreak.sh/submit
 
 ## Post
 
 Keep only the partners that are switched on.
+
+Short, for X (under 280 characters with a link):
+
+> Is something in your home recalled? Recalled checks the model number on the label against every US product recall since 1973, then keeps watching.
+>
+> Built for Build Break with @convex, plus Sentry to catch a silent feed.
+>
+> [live link]
+
+Long, for LinkedIn:
 
 > Is something in your home recalled? Recalled checks the exact model number on the label against every US product recall notice since 1973, and tells you when it is not sure. Then it keeps watching, because most recalls come after you buy.
 >

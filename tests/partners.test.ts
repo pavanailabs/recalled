@@ -232,6 +232,19 @@ describe("a shop's page", () => {
     ]);
   });
 
+  test("a read that dies does not leave the shelf stuck", async () => {
+    vi.stubEnv("FIRECRAWL_API_KEY", "test-key");
+    partners({ "firecrawl.dev": json({ success: true, data: { markdown: page, json: { products: [] } } }) });
+    const t = await loaded();
+    const shelfId = await t.mutation(api.site.start, { list: LIST, url: "shop.example.com" });
+    // As if the read had never reported back.
+    await t.mutation(internal.site.giveUp, { shelfId });
+    expect((await t.query(api.shelf.open, { list: LIST, shelfId }))?.page?.state).toBe("failed");
+    // After a read that did report back, giving up changes nothing.
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect((await t.query(api.shelf.open, { list: LIST, shelfId }))?.page?.state).toBe("empty");
+  });
+
   test("a page that cannot be read says so", async () => {
     vi.stubEnv("FIRECRAWL_API_KEY", "test-key");
     partners({ "firecrawl.dev": json({ success: false }, 500) });
@@ -269,6 +282,28 @@ describe("the feed and Sentry", () => {
     partners({ "saferproducts.gov": json([{ Number: "1" }, { Number: "2" }]) });
     const t = await loaded();
     await expect(t.action(internal.feeds.daily, {})).rejects.toThrow("no number or date");
+  });
+
+  test("a matching job that failed is reported, and one that worked is not", async () => {
+    vi.stubEnv("SENTRY_DSN", DSN);
+    partners({ "sentry.io": json({}) });
+    const t = await loaded();
+    const done = (result: { kind: "failed"; error: string } | { kind: "success"; returnValue: null }) =>
+      t.mutation(internal.watch.matched, { workId: "w1" as never, context: undefined, result });
+    await done({ kind: "success", returnValue: null });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(calls).toEqual([]);
+    await done({ kind: "failed", error: "Too many reads" });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(String(calls[0].init.body)).toContain("Too many reads");
+  });
+
+  test("the drill sends a failed check-in and an error", async () => {
+    vi.stubEnv("SENTRY_DSN", DSN);
+    partners({ "sentry.io": json({}) });
+    const t = await loaded();
+    expect(await t.action(internal.feeds.drill, {})).toEqual({ sent: true });
+    expect(states()).toEqual(["in_progress", "error"]);
   });
 
   test("Sentry being down does not stop the feed", async () => {
