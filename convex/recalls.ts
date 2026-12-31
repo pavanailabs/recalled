@@ -79,7 +79,10 @@ export const finishRun = internalMutation({
  */
 export const upsertBatch = internalMutation({
   args: { recalls: v.array(incoming) },
-  handler: async (ctx, { recalls }): Promise<{ added: number; changed: number }> => {
+  handler: async (
+    ctx,
+    { recalls },
+  ): Promise<{ added: number; changed: number }> => {
     let added = 0;
     let changed = 0;
     const written: Id<"recalls">[] = [];
@@ -160,9 +163,14 @@ export const upsertBatch = internalMutation({
     // saved without its match being on the way.
     if (written.length > 0 && (await ctx.db.query("items").first())) {
       for (const recallId of written) {
-        await matchPool.enqueueMutation(ctx, internal.watch.matchNotice, { recallId }, {
-          onComplete: internal.watch.matched,
-        });
+        await matchPool.enqueueMutation(
+          ctx,
+          internal.watch.matchNotice,
+          { recallId },
+          {
+            onComplete: internal.watch.matched,
+          },
+        );
       }
     }
     return { added, changed };
@@ -222,5 +230,28 @@ export const status = query({
       newestNotice: newest?.date ?? null,
       oldestNotice: oldest?.date ?? null,
     };
+  },
+});
+
+/** The newest notices that carry a photo, for the first page. */
+export const latest = query({
+  args: {},
+  handler: async (ctx) => {
+    const newest = await ctx.db
+      .query("recalls")
+      .withIndex("by_date")
+      .order("desc")
+      .take(30);
+    return newest
+      .filter((r) => r.images.length > 0)
+      .slice(0, 10)
+      .map((r) => ({
+        number: r.number,
+        date: r.date,
+        title: r.title,
+        url: r.url,
+        hazard: r.hazard,
+        image: r.images[0],
+      }));
   },
 });

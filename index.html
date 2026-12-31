@@ -1,14 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#110f0e" />
+    <script>
+      // Before the first paint, so a light page never flashes dark.
+      try {
+        if (localStorage.getItem("recalled-theme") === "light")
+          document.documentElement.dataset.theme = "light";
+      } catch {}
+    </script>
     <link rel="stylesheet" href="/src/index.css" />
     <title>Recalled: is it recalled?</title>
     <meta
       name="description"
       content="Check a thing you own, sell or lend against every US consumer product recall since 1973, and be told if it is recalled later."
+    />
+    <meta property="og:title" content="Is it recalled?" />
+    <meta
+      property="og:description"
+      content="Check the model number against every US consumer product recall since 1973."
     />
   </head>
   <body>

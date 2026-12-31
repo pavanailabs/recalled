@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** universal-3-6-pro (AssemblyAI)
 - **Started:** 2026-12-29T07:13:21Z
-- **Last updated:** 2026-12-31T07:51:00Z
+- **Last updated:** 2026-12-31T08:31:00Z
 
 ## Partner evidence
 
@@ -169,3 +169,15 @@ On the live site it came back 3 recalled, 1 possible and 4 with no match. Record
 a demo of just under two minutes on the live site; `media/script.md` has the words
 and says what was arranged for the camera, such as the replayed recall and the cut
 waiting time. The voice is made with ElevenLabs and is not part of the app.
+
+### 2026-12-31 - New interface
+Redesigned every page. The first screen is now a dark studio in which twelve real
+recalled products hang, cut out of the photos in their own recall notices; picking one
+checks it (`src/Things.tsx`, `src/Check.tsx`). An answer changes the light on the page,
+and a matched number is shown letter by letter against the notice. Dark is the default,
+with a light look that is remembered; a finished record stays black on white
+(`src/index.css`, `docs/design-system.md`). A new live query shows the newest notices
+(`convex/recalls.ts`, `src/Latest.tsx`), and the partner logos are the official files.
+Checked in a browser at 1440, 390 and 360 pixels, by keyboard and with reduced motion;
+measured text contrast is at least 5 to 1 in both looks. The rules that decide an answer
+did not change.

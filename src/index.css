@@ -1,7 +1,327 @@
 @import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/martian-mono/wght.css";
+
+/* Red means "recalled" and nothing else. See docs/design-system.md. */
+:root {
+  color-scheme: dark;
+  --page: #110f0e;
+  --raise: #1c1917;
+  --well: #0a0908;
+  --ink: #f8f4ef;
+  --soft: #b9b0a7;
+  --line: rgb(255 244 232 / 0.14);
+  --edge: rgb(255 244 232 / 0.34);
+  --act: #f8f4ef;
+  --act-ink: #16130f;
+  --recalled: #ff6a55;
+  --recalled-solid: #d42a1c;
+  --recalled-wash: #35120e;
+  --possible: #ffbe45;
+  --possible-wash: #31220a;
+  --mark: #ffd84d;
+  --light-a: rgb(255 122 52 / 0.3);
+  --light-b: rgb(92 146 196 / 0.26);
+  --lift:
+    0 1px 0 rgb(255 244 232 / 0.08) inset, 0 24px 60px -20px rgb(0 0 0 / 0.8);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --page: #e9ebed;
+  --raise: #ffffff;
+  --well: #f3f4f5;
+  --ink: #171411;
+  --soft: #56504a;
+  --line: rgb(23 20 17 / 0.14);
+  --edge: rgb(23 20 17 / 0.42);
+  --act: #171411;
+  --act-ink: #ffffff;
+  --recalled: #b3190d;
+  --recalled-solid: #c62618;
+  --recalled-wash: #fde4df;
+  --possible: #7a4b00;
+  --possible-wash: #ffedc7;
+  --mark: #ffd84d;
+  --light-a: rgb(255 170 120 / 0.55);
+  --light-b: rgb(255 255 255 / 0.95);
+  --lift: 0 18px 44px -22px rgb(23 20 17 / 0.35);
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-raise: var(--raise);
+  --color-well: var(--well);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-act: var(--act);
+  --color-act-ink: var(--act-ink);
+  --color-recalled: var(--recalled);
+  --color-recalled-solid: var(--recalled-solid);
+  --color-recalled-wash: var(--recalled-wash);
+  --color-possible: var(--possible);
+  --color-possible-wash: var(--possible-wash);
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --font-mono: "Martian Mono Variable", ui-monospace, monospace;
+  --shadow-lift: var(--lift);
+}
+
+html {
+  background: var(--page);
+}
 
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-sans);
   /* Notices print long web addresses. Break them rather than widen the page. */
   overflow-wrap: anywhere;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--mark);
+    color: #171411;
+  }
+}
+
+@layer components {
+  /* The wide cut of the typeface, as on a rating plate. */
+  .wide {
+    font-stretch: 125%;
+    font-weight: 760;
+    letter-spacing: -0.035em;
+    line-height: 0.96;
+    text-wrap: balance;
+  }
+
+  /* Each logo has a file for dark and one for light. */
+  .on-light,
+  [data-theme="light"] .on-dark {
+    display: none;
+  }
+  [data-theme="light"] .on-light {
+    display: block;
+  }
+
+  /* Two lamps, one warm and one cool. An answer changes their colour. */
+  .lamps {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .lamps::before,
+  .lamps::after {
+    content: "";
+    position: absolute;
+    width: 95vw;
+    height: 62rem;
+    transition: background 900ms;
+  }
+  .lamps::before {
+    left: -35vw;
+    top: 4rem;
+    background: radial-gradient(closest-side, var(--light-a), transparent);
+  }
+  .lamps::after {
+    right: -35vw;
+    top: -24rem;
+    background: radial-gradient(closest-side, var(--light-b), transparent);
+  }
+  [data-answer="recalled"] {
+    --light-a: rgb(255 52 28 / 0.42);
+    --light-b: rgb(255 72 40 / 0.26);
+  }
+  [data-answer="possible"] {
+    --light-a: rgb(255 178 44 / 0.34);
+    --light-b: rgb(255 190 80 / 0.18);
+  }
+  [data-answer="no_match"] {
+    --light-a: rgb(120 150 180 / 0.2);
+    --light-b: rgb(120 160 200 / 0.24);
+  }
+
+  .thing {
+    position: absolute;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    left: var(--at-left);
+    right: var(--at-right);
+    top: var(--at-top);
+    bottom: var(--at-bottom);
+    width: var(--at-width);
+    transform: translate3d(
+      calc(var(--mx, 0) * var(--z) * -34px),
+      calc(var(--my, 0) * var(--z) * -24px),
+      0
+    );
+    transition:
+      opacity 500ms,
+      filter 500ms;
+  }
+  .thing img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: blur(var(--blur, 0px)) drop-shadow(0 26px 26px rgb(0 0 0 / 0.5));
+    animation: drift var(--pace, 14s) ease-in-out infinite alternate;
+    transition: scale 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  [data-theme="light"] .thing img {
+    filter: blur(var(--blur, 0px)) drop-shadow(0 24px 20px rgb(23 20 17 / 0.28));
+  }
+  .thing.spin img {
+    animation: turn 70s linear infinite;
+  }
+  .things:has(.thing:is(:hover, :focus-visible))
+    .thing:not(:hover, :focus-visible) {
+    opacity: 0.28;
+  }
+  .thing:is(:hover, :focus-visible) {
+    z-index: 5;
+  }
+  .thing:is(:hover, :focus-visible) img {
+    scale: 1.06;
+    filter: drop-shadow(0 30px 30px rgb(0 0 0 / 0.55));
+  }
+  .tag {
+    position: absolute;
+    left: 50%;
+    bottom: -0.4rem;
+    translate: -50% 100%;
+    width: max-content;
+    max-width: 15rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 0.6rem;
+    background: var(--act);
+    color: var(--act-ink);
+    text-align: left;
+    opacity: 0;
+    transition: opacity 200ms;
+    pointer-events: none;
+  }
+  .thing.low .tag {
+    bottom: auto;
+    top: -0.4rem;
+    translate: -50% -100%;
+  }
+  .thing:is(:hover, :focus-visible) .tag {
+    opacity: 1;
+  }
+
+  @media (max-width: 760px) {
+    .thing {
+      left: var(--ph-left);
+      right: var(--ph-right);
+      top: var(--ph-top);
+      bottom: var(--ph-bottom);
+      width: var(--ph-width);
+    }
+    .thing.wide-only {
+      display: none;
+    }
+  }
+
+  /* The verdict opens out to its full width, once. */
+  .verdict {
+    animation: open 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .cell {
+    animation: lock 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+    animation-delay: calc(250ms + var(--i) * 85ms);
+  }
+  .arrive {
+    animation: arrive 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--wait, 0ms);
+  }
+  .reading {
+    position: relative;
+    overflow: hidden;
+  }
+  .reading::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 32%;
+    background: linear-gradient(90deg, transparent, var(--line), transparent);
+    animation: sweep 1.5s linear infinite;
+  }
+}
+
+@keyframes drift {
+  from {
+    translate: 0 -9px;
+    rotate: calc(var(--tilt, 0deg) - 2.5deg);
+  }
+  to {
+    translate: 0 11px;
+    rotate: calc(var(--tilt, 0deg) + 2.5deg);
+  }
+}
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes open {
+  from {
+    font-stretch: 62%;
+    letter-spacing: -0.06em;
+    opacity: 0;
+  }
+}
+@keyframes lock {
+  from {
+    opacity: 0;
+    translate: 0 -0.7em;
+    background: transparent;
+    color: var(--soft);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+}
+@keyframes sweep {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 420% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
 }

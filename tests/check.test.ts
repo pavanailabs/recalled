@@ -57,6 +57,21 @@ describe("saving notices", () => {
     expect(again).toEqual({ added: 0, changed: 0 });
   });
 
+  test("the first page shows the newest notices, and only those with a photo", async () => {
+    const t = await loaded();
+    await t.mutation(internal.recalls.upsertBatch, {
+      recalls: [
+        { ...incoming[0], number: "99001", date: "2030-01-02", images: [] },
+        { ...incoming[0], number: "99002", date: "2030-01-01", images: [{ url: "https://x.test/a.jpg", caption: "" }] },
+      ],
+    });
+    const latest = await t.query(api.recalls.latest);
+    expect(latest[0].number).toBe("99002");
+    expect(latest.length).toBeLessThanOrEqual(10);
+    expect(latest.every((r) => r.image.url.startsWith("https://"))).toBe(true);
+    expect(latest.map((r) => r.date)).toEqual(latest.map((r) => r.date).sort().reverse());
+  });
+
   test("an edited notice replaces its old codes", async () => {
     const t = await loaded();
     const edited = incoming

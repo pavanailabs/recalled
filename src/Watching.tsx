@@ -2,28 +2,41 @@ import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
 import { AlertMyPhone } from "./Phone";
-import { BADGE, LINK, listKey, problem, QUIET, WORD } from "./lib";
+import {
+  BADGE,
+  BUTTON,
+  CARD,
+  CHIP,
+  ERROR,
+  LINK,
+  listKey,
+  problem,
+  SMALL_LINK,
+  WORD,
+} from "./lib";
 
 /** The button under a check result. */
 export function KeepWatching({ name, code }: { name: string; code: string }) {
   const add = useMutation(api.watch.add);
-  const [state, setState] = useState<"idle" | "busy" | "done" | "already">("idle");
+  const [state, setState] = useState<"idle" | "busy" | "done" | "already">(
+    "idle",
+  );
   const [error, setError] = useState("");
   const list = listKey();
   if (!list) return null;
 
   if (!name.trim()) {
     return (
-      <p className="text-sm text-stone-600">
+      <p className="text-soft">
         To keep watching this, say what it is in the first box and check again.
       </p>
     );
   }
   if (state === "done" || state === "already") {
     return (
-      <p className="font-medium">
-        {state === "done" ? "Watching it." : "Already on your list."} It is listed below, and a new
-        recall that matches it will show there.
+      <p className="rounded-xl border border-edge px-4 py-3 font-semibold">
+        {state === "done" ? "Watching it." : "Already on your list."} It is
+        listed below, and a new recall that matches it will show there.
       </p>
     );
   }
@@ -42,14 +55,19 @@ export function KeepWatching({ name, code }: { name: string; code: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <button type="button" onClick={() => void keep()} disabled={state === "busy"} className={QUIET}>
+      <button
+        type="button"
+        onClick={() => void keep()}
+        disabled={state === "busy"}
+        className={BUTTON}
+      >
         {state === "busy" ? "Saving…" : "Keep watching this"}
       </button>
-      <span className="text-sm text-stone-600">
+      <span className="text-soft">
         Recalls are announced after you buy. No account needed.
       </span>
       {error && (
-        <p role="alert" className="w-full text-sm font-medium text-red-800">
+        <p role="alert" className={`w-full ${ERROR}`}>
           {error}
         </p>
       )}
@@ -75,7 +93,9 @@ export function SeeItCatchOne() {
       const { seconds } = await start({ list });
       // The list may only now be appearing, so give it a moment to be drawn.
       setTimeout(() => {
-        document.getElementById("watching")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        document
+          .getElementById("watching")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 400);
       setTimeout(() => setState("idle"), (seconds + 3) * 1000);
     } catch (err) {
@@ -85,27 +105,44 @@ export function SeeItCatchOne() {
   }
 
   return (
-    <section className="mt-14 rounded-xl border border-stone-300 bg-white p-5" aria-labelledby="catch">
-      <h2 id="catch" className="text-xl font-bold tracking-tight">
-        See it catch one
-      </h2>
-      <p className="mt-1.5 max-w-xl text-stone-700">
-        Say you bought an Anker power bank before June 12, 2025, the day it was recalled. This puts
-        one on your list, then delivers that day’s real notice to it. Only the timing is staged.
-      </p>
-      <button
-        type="button"
-        onClick={() => void replay()}
-        disabled={state === "waiting"}
-        className={`mt-3 ${QUIET}`}
-      >
-        {state === "waiting" ? "The notice is on its way…" : "Replay a real recall"}
-      </button>
-      {error && (
-        <p role="alert" className="mt-2 text-sm font-medium text-red-800">
-          {error}
+    <section
+      className="relative isolate grid items-center gap-10 overflow-hidden rounded-3xl border border-line bg-raise p-7 md:grid-cols-[1fr_1.25fr] md:p-12"
+      aria-labelledby="catch"
+    >
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 bg-[radial-gradient(38rem_26rem_at_18%_55%,var(--light-a),transparent)]"
+      />
+      <img
+        src="/things/power-bank.webp"
+        alt="Anker PowerCore 10000 power bank, from its recall notice"
+        className="mx-auto w-3/4 max-w-80 -rotate-6 drop-shadow-[0_30px_30px_rgb(0_0_0/0.45)]"
+      />
+      <div className="grid justify-items-start gap-5">
+        <h2 id="catch" className="wide text-3xl md:text-5xl">
+          See it catch one
+        </h2>
+        <p className="max-w-xl text-lg text-soft">
+          Say you bought an Anker power bank before June 12, 2025, the day it
+          was recalled. This puts one on your list, then delivers that day’s
+          real notice to it. Only the timing is staged.
         </p>
-      )}
+        <button
+          type="button"
+          onClick={() => void replay()}
+          disabled={state === "waiting"}
+          className={`${BUTTON} ${state === "waiting" ? "reading" : ""}`}
+        >
+          {state === "waiting"
+            ? "The notice is on its way…"
+            : "Replay a real recall"}
+        </button>
+        {error && (
+          <p role="alert" className={ERROR}>
+            {error}
+          </p>
+        )}
+      </div>
     </section>
   );
 }
@@ -121,114 +158,139 @@ export function Watching() {
   if (!list || mine === undefined || mine.items.length === 0) return null;
 
   return (
-    <section className="mt-14" aria-labelledby="watching">
-      <h2 id="watching" className="scroll-mt-4 text-2xl font-bold tracking-tight">
+    <section aria-labelledby="watching" className="grid gap-5">
+      <h2 id="watching" className="wide scroll-mt-6 text-3xl md:text-4xl">
         Things you are watching
       </h2>
 
       {mine.unseen > 0 && (
         <div
           role="status"
-          className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border-l-8 border-red-700 bg-red-50 p-4 text-red-950"
+          className="arrive flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-recalled-solid p-5 text-white md:px-8"
         >
-          <p className="font-semibold">
+          <p className="text-xl font-bold">
             {mine.unseen === 1
               ? "1 new recall notice matches something on your list."
               : `${mine.unseen} new recall notices match things on your list.`}
           </p>
-          <button type="button" onClick={() => void markSeen({ list })} className={QUIET}>
+          <button
+            type="button"
+            onClick={() => void markSeen({ list })}
+            className="rounded-xl bg-white px-5 py-3 font-semibold text-[#171411] hover:opacity-85"
+          >
             I have seen these
           </button>
         </div>
       )}
 
-      <AlertMyPhone list={list} />
-
-      <ul className="mt-4 grid grid-cols-1 gap-3">
-        {mine.items.map((item) => {
-          const worst = item.alerts.length > 0 ? item.alerts[0].answer : null;
-          return (
-            <li key={item.id} className="rounded-xl border border-stone-300 bg-white p-5 shadow-sm">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <p className="text-lg font-semibold">
-                    {item.name}
-                    {item.sample && (
-                      <span className="ml-2 rounded bg-stone-200 px-1.5 py-0.5 align-middle text-xs font-semibold text-stone-700">
-                        Sample
-                      </span>
-                    )}
-                  </p>
-                  {item.code && <p className="font-mono text-sm text-stone-600">{item.code}</p>}
-                </div>
-                <span
-                  className={`rounded-full px-3 py-1 text-sm font-semibold ${worst ? BADGE[worst] : BADGE.no_match}`}
-                >
-                  {worst ? WORD[worst] : "Nothing so far"}
-                </span>
-              </div>
-
-              {item.alerts.map((a) => (
-                <div key={a.id} className="mt-4 border-t border-stone-200 pt-4 text-sm">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                    {WORD[a.answer]} · {a.source === "replay" && "replay of the "}notice of{" "}
-                    {a.recall.date}
-                    {!a.seen && (
-                      <span className="ml-2 rounded bg-red-700 px-1.5 py-0.5 tracking-normal text-white">
-                        New
-                      </span>
-                    )}
-                  </p>
-                  <p className="mt-1 text-base font-medium leading-snug">{a.recall.title}</p>
-                  <p className="mt-1 text-stone-700">{a.why}</p>
-                  {a.recall.alsoCheck && (
-                    <p className="mt-1 text-stone-700">
-                      <span className="font-semibold">Check one more thing: </span>“
-                      {a.recall.alsoCheck}”
-                    </p>
-                  )}
-                  {a.answer === "recalled" && a.recall.remedy && (
-                    <p className="mt-2 rounded-md bg-stone-100 p-3">
-                      <span className="font-semibold">What to do: </span>
-                      {a.recall.remedy}
-                      {a.recall.contact && (
-                        <span className="mt-1 block break-words text-stone-700">
-                          <span className="font-semibold">Contact: </span>
-                          {a.recall.contact}
+      <div className="grid items-start gap-5 lg:grid-cols-[1fr_21rem]">
+        <ul className="grid gap-4">
+          {mine.items.map((item) => {
+            const worst = item.alerts.length > 0 ? item.alerts[0].answer : null;
+            return (
+              <li key={item.id} className={`${CARD} p-6 md:p-7`}>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xl font-bold tracking-tight">
+                      {item.name}
+                      {item.sample && (
+                        <span className="ml-2.5 rounded-md bg-ink/12 px-2 py-0.5 align-middle text-sm font-semibold">
+                          Sample
                         </span>
                       )}
                     </p>
-                  )}
-                  <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
-                    <a href={a.recall.url} target="_blank" rel="noreferrer" className={LINK}>
-                      Read the official notice
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => void dismiss({ list, alertId: a.id })}
-                      className="text-stone-600 underline underline-offset-2"
-                    >
-                      This is not mine
-                    </button>
-                  </p>
+                    {item.code && (
+                      <p className="mt-1 font-mono text-sm text-soft">
+                        {item.code}
+                      </p>
+                    )}
+                  </div>
+                  <span
+                    className={`${CHIP} ${worst ? BADGE[worst] : BADGE.no_match}`}
+                  >
+                    {worst ? WORD[worst] : "Nothing so far"}
+                  </span>
                 </div>
-              ))}
 
-              <button
-                type="button"
-                onClick={() => void remove({ list, itemId: item.id })}
-                className="mt-4 text-sm text-stone-600 underline underline-offset-2"
-              >
-                Stop watching
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="mt-3 text-sm text-stone-600">
-        This list is kept under a key stored in this browser, with no account. Clearing the
-        browser’s data loses the list.
-      </p>
+                {item.alerts.map((a) => (
+                  <div
+                    key={a.id}
+                    className="arrive mt-5 grid gap-2 border-t border-line pt-5"
+                  >
+                    <p className="text-soft">
+                      {a.source === "replay"
+                        ? "Replay of the notice of"
+                        : "Notice of"}{" "}
+                      {a.recall.date}
+                      {!a.seen && (
+                        <span className="ml-2.5 rounded-md bg-recalled-solid px-2 py-0.5 text-sm font-semibold text-white">
+                          New
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-lg font-semibold leading-snug">
+                      {a.recall.title}
+                    </p>
+                    <p>{a.why}</p>
+                    {a.recall.alsoCheck && (
+                      <p>
+                        <strong>Check one more thing.</strong> “
+                        {a.recall.alsoCheck}”
+                      </p>
+                    )}
+                    {a.answer === "recalled" && a.recall.remedy && (
+                      <details className="rounded-2xl bg-well p-4">
+                        <summary className="font-bold">What to do</summary>
+                        <p className="mt-2">{a.recall.remedy}</p>
+                        {a.recall.contact && (
+                          <p className="mt-2 text-sm text-soft">
+                            <span className="font-semibold text-ink">
+                              Contact:{" "}
+                            </span>
+                            {a.recall.contact}
+                          </p>
+                        )}
+                      </details>
+                    )}
+                    <p className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-2">
+                      <a
+                        href={a.recall.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={LINK}
+                      >
+                        Read the official notice
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => void dismiss({ list, alertId: a.id })}
+                        className={SMALL_LINK}
+                      >
+                        This is not mine
+                      </button>
+                    </p>
+                  </div>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() => void remove({ list, itemId: item.id })}
+                  className={`mt-5 ${SMALL_LINK}`}
+                >
+                  Stop watching
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="grid gap-4 max-lg:order-first">
+          <AlertMyPhone list={list} />
+          <p className="px-1 text-sm text-soft">
+            This list is kept under a key stored in this browser, with no
+            account. Clearing the browser’s data loses the list.
+          </p>
+        </div>
+      </div>
     </section>
   );
 }

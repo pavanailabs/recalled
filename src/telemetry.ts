@@ -52,11 +52,14 @@ export async function traced<T>(
 ): Promise<T> {
   const S = sentry;
   if (!S) return await work(undefined);
-  return await S.startSpan({ name, op: "ui.action", forceTransaction: true }, async (span) => {
-    const result = await work(S.getTraceData()["sentry-trace"]);
-    if (note) span.setAttributes(note(result));
-    return result;
-  });
+  return await S.startSpan(
+    { name, op: "ui.action", forceTransaction: true },
+    async (span) => {
+      const result = await work(S.getTraceData()["sentry-trace"]);
+      if (note) span.setAttributes(note(result));
+      return result;
+    },
+  );
 }
 
 /** A person says an answer is wrong. Sends what they see on the button's form. */

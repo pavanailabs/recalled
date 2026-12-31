@@ -2,7 +2,8 @@ import { useAction } from "convex/react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { useFeatures } from "./features";
-import { deviceId, problem, QUIET } from "./lib";
+import { Mic, Stop } from "./icons";
+import { deviceId, ERROR, problem } from "./lib";
 import { traced } from "./telemetry";
 
 const LONGEST_MS = 20_000;
@@ -11,13 +12,11 @@ type Fill = (name: string, code: string) => void;
 
 /**
  * Fills the two boxes by voice. It checks nothing: the person reads what was
- * heard, corrects it, and presses the button.
+ * heard, corrects it, and presses the button. Gives back the button and the
+ * line that says what is happening, so each form can place them.
  */
-export function Assist({ onFill }: { onFill: Fill }) {
-  return useFeatures().voice ? <Say onFill={onFill} /> : null;
-}
-
-function Say({ onFill }: { onFill: Fill }) {
+export function useSay(onFill: Fill) {
+  const { voice } = useFeatures();
   const hear = useAction(api.listen.hear);
   const [state, setState] = useState<"idle" | "listening" | "busy">("idle");
   const [heard, setHeard] = useState("");
@@ -59,7 +58,10 @@ function Say({ onFill }: { onFill: Fill }) {
     }
     const rec = new MediaRecorder(stream);
     const parts: Blob[] = [];
-    const timer = setTimeout(() => rec.state === "recording" && rec.stop(), LONGEST_MS);
+    const timer = setTimeout(
+      () => rec.state === "recording" && rec.stop(),
+      LONGEST_MS,
+    );
     rec.ondataavailable = (e) => parts.push(e.data);
     rec.onstop = () => {
       clearTimeout(timer);
@@ -71,28 +73,44 @@ function Say({ onFill }: { onFill: Fill }) {
     setState("listening");
   }
 
-  return (
-    <div className="grid max-w-md justify-items-start gap-1.5">
+  if (!voice) return { button: null, status: null };
+
+  const label = { idle: "Say it", listening: "Done", busy: "Writing…" }[state];
+  return {
+    button: (
       <button
         type="button"
         disabled={state === "busy"}
         aria-pressed={state === "listening"}
-        onClick={() => (state === "listening" ? recorder.current?.stop() : void begin())}
-        className={state === "listening" ? `${QUIET} border-red-700 text-red-800` : QUIET}
+        onClick={() =>
+          state === "listening" ? recorder.current?.stop() : void begin()
+        }
+        className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold transition disabled:opacity-60 ${
+          state === "listening"
+            ? "bg-ink/20 text-ink ring-2 ring-ink"
+            : "text-ink hover:bg-ink/10"
+        }`}
       >
-        {state === "idle" && "Say it"}
-        {state === "listening" && "Listening. Press when done"}
-        {state === "busy" && "Writing it down…"}
+        {state === "listening" ? <Stop /> : <Mic />}
+        {label}
       </button>
-      <p role="status" className="text-sm text-stone-600">
-        {state === "listening" && "Such as “Fitbit Ionic, model F B five zero three”."}
-        {state === "idle" && heard && <>Heard: “{heard}” Check the boxes below.</>}
-      </p>
-      {error && (
-        <p role="alert" className="text-sm font-medium text-red-800">
-          {error}
+    ),
+    status: (
+      <>
+        <p role="status" className="text-soft empty:hidden">
+          {state === "listening" &&
+            "Listening. Say something like “Fitbit Ionic, model F B five zero three”."}
+          {state === "busy" && "AssemblyAI is writing it down."}
+          {state === "idle" && heard && (
+            <>Heard “{heard}” Read both boxes before you check.</>
+          )}
         </p>
-      )}
-    </div>
-  );
+        {error && (
+          <p role="alert" className={ERROR}>
+            {error}
+          </p>
+        )}
+      </>
+    ),
+  };
 }

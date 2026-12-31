@@ -2,7 +2,7 @@ import { useMutation, useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { useFeatures } from "./features";
-import { BUTTON, LINK, problem, QUIET } from "./lib";
+import { BUTTON, CARD, ERROR, LINK, problem, QUIET, SMALL_LINK } from "./lib";
 
 /** Links a Telegram chat to this browser's list, so a recall reaches a phone. */
 export function AlertMyPhone({ list }: { list: string }) {
@@ -10,13 +10,18 @@ export function AlertMyPhone({ list }: { list: string }) {
   const phone = useQuery(api.phone.state, telegramBot ? { list } : "skip");
   const ask = useMutation(api.phone.ask);
   const off = useMutation(api.phone.off);
-  const [code, setCode] = useState<{ code: string; expiresAt: number } | null>(null);
+  const [code, setCode] = useState<{ code: string; expiresAt: number } | null>(
+    null,
+  );
   const [error, setError] = useState("");
 
   // A code works for ten minutes. After that the button comes back.
   useEffect(() => {
     if (!code) return;
-    const timer = setTimeout(() => setCode(null), Math.max(0, code.expiresAt - Date.now()));
+    const timer = setTimeout(
+      () => setCode(null),
+      Math.max(0, code.expiresAt - Date.now()),
+    );
     return () => clearTimeout(timer);
   }, [code]);
 
@@ -34,20 +39,24 @@ export function AlertMyPhone({ list }: { list: string }) {
   }
 
   return (
-    <div className="mt-4 rounded-xl border border-stone-300 bg-white p-5">
+    <div className={`${CARD} p-6`}>
       <div role="status">
         {phone.linked ? (
           <>
-            <p className="font-semibold">New matches also go to your Telegram chat.</p>
+            <p className="text-xl font-bold leading-snug tracking-tight">
+              New matches also go to your Telegram chat.
+            </p>
             {phone.failed && (
-              <p className="mt-1 font-medium text-red-800">
-                The last alert could not be sent there. It is on this page. Link the chat again to
-                fix it.
+              <p className="mt-2 font-semibold">
+                The last alert could not be sent there. It is on this page. Link
+                the chat again to fix it.
               </p>
             )}
           </>
         ) : (
-          <p className="font-semibold">Get told on your phone when something here is recalled.</p>
+          <p className="text-xl font-bold leading-snug tracking-tight">
+            Get told on your phone when something here is recalled.
+          </p>
         )}
       </div>
 
@@ -57,19 +66,21 @@ export function AlertMyPhone({ list }: { list: string }) {
             href={`https://t.me/${telegramBot}?start=${code.code}`}
             target="_blank"
             rel="noreferrer"
-            className={`inline-block ${BUTTON}`}
+            className={`inline-block text-center ${BUTTON}`}
           >
             Open Telegram and press Start
           </a>
-          <p className="mt-3 text-sm text-stone-700">
+          <p className="mt-4 text-soft">
             Or send this code to @{telegramBot} from your phone:{" "}
-            <span className="font-mono text-base font-semibold">{code.code}</span>. It works once,
-            for ten minutes.
+            <span className="font-mono font-semibold text-ink">
+              {code.code}
+            </span>
+            . It works once, for ten minutes.
           </p>
         </div>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
         {!phone.linked && !code && (
           <button
             type="button"
@@ -81,12 +92,17 @@ export function AlertMyPhone({ list }: { list: string }) {
         )}
         {phone.linked && (
           <>
-            <a href={`https://t.me/${telegramBot}`} target="_blank" rel="noreferrer" className={LINK}>
+            <a
+              href={`https://t.me/${telegramBot}`}
+              target="_blank"
+              rel="noreferrer"
+              className={LINK}
+            >
               Open the chat
             </a>
             <button
               type="button"
-              className="text-stone-600 underline underline-offset-2"
+              className={SMALL_LINK}
               onClick={() => void run(() => off({ list }))}
             >
               Stop alerts to my phone
@@ -95,12 +111,12 @@ export function AlertMyPhone({ list }: { list: string }) {
         )}
       </div>
 
-      <p className="mt-3 text-sm text-stone-600">
-        Uses Telegram. Photon carries the messages, and what you send in the chat is stored, along
-        with who sent it. Send STOP there at any time.
+      <p className="mt-4 text-sm text-soft">
+        Uses Telegram. Photon carries the messages, and what you send in the
+        chat is stored, along with who sent it. Send STOP there at any time.
       </p>
       {error && (
-        <p role="alert" className="mt-2 text-sm font-medium text-red-800">
+        <p role="alert" className={`mt-3 ${ERROR}`}>
           {error}
         </p>
       )}

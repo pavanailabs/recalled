@@ -97,21 +97,30 @@ export const WORD: Record<Answer, string> = {
 
 // The word is always shown with the colour, so the colour is never the only sign.
 export const BADGE: Record<Answer, string> = {
-  recalled: "bg-red-700 text-white print:bg-transparent print:text-red-800",
-  possible: "bg-amber-400 text-amber-950 print:bg-transparent",
-  no_match: "bg-stone-200 text-stone-800 print:bg-transparent",
+  recalled:
+    "bg-recalled-solid text-white print:bg-transparent print:text-red-800",
+  possible: "bg-[#ffbe45] text-[#2a1b00] print:bg-transparent",
+  no_match: "border border-edge text-soft print:border-0",
 };
 
-export const PANEL: Record<Answer, string> = {
-  recalled: "border-red-700 bg-red-50 text-red-950",
-  possible: "border-amber-500 bg-amber-50 text-amber-950",
-  no_match: "border-stone-400 bg-white text-stone-900",
+export const TINT: Record<Answer, string> = {
+  recalled: "border-recalled/50 bg-recalled-wash",
+  possible: "border-possible/40 bg-possible-wash",
+  no_match: "border-line bg-raise",
 };
 
+export const CARD = "rounded-3xl border border-line bg-raise shadow-lift";
+export const CHIP =
+  "inline-block whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold";
 export const FIELD =
-  "w-full rounded-md border border-stone-400 bg-white px-3 py-2.5 text-base font-normal text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/20";
+  "w-full rounded-xl border border-edge bg-well px-4 py-3 text-base text-ink placeholder:text-soft/80 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/30";
 export const BUTTON =
-  "rounded-md bg-stone-900 px-4 py-2.5 font-semibold text-white hover:bg-stone-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2 disabled:opacity-40";
+  "rounded-xl bg-act px-6 py-3 font-semibold text-act-ink transition hover:opacity-85 disabled:opacity-40 disabled:hover:opacity-40";
 export const QUIET =
-  "rounded-md border border-stone-400 bg-white px-4 py-2.5 font-semibold text-stone-900 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2 disabled:opacity-40";
-export const LINK = "font-semibold underline decoration-stone-400 underline-offset-2 hover:decoration-stone-900";
+  "rounded-xl border border-edge px-5 py-3 font-semibold text-ink transition hover:border-ink hover:bg-ink/8 disabled:opacity-40";
+export const LINK =
+  "font-semibold text-ink underline decoration-edge decoration-2 underline-offset-4 hover:decoration-ink";
+export const SMALL_LINK =
+  "text-sm text-soft underline decoration-edge underline-offset-4 hover:text-ink";
+export const ERROR =
+  "rounded-xl border border-edge bg-raise px-4 py-3 font-semibold text-ink";
