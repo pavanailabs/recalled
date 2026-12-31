@@ -48,12 +48,12 @@ Description:
 
 > Recalled checks the model number on a product's label against more than 10,000 US recall notices, then keeps watching and sends an alert to Telegram. Shops can check a whole page of stock and print a dated record.
 >
-> Try it: https://resolute-gazelle-790.convex.site
+> Try it: https://resolute-gazelle-790.convex.site (type Anker power bank, A1263)
 > Code: https://github.com/pavanailabs/recalled
 >
 > Built for Build Break with Convex, Sentry, Photon, AssemblyAI and Firecrawl.
 >
-> Consumer products only; not vehicles, food or medicines. The app screens in this film are real. The makers, products and recall notices in it are invented, waiting time is cut, and the phone notification is a drawing with the app's real alert text (alerts arrive in Telegram). The scenes are 3D renders and the voice is AI-generated.
+> Consumer products only; not vehicles, food or medicines. The app screens in this film are real. The makers, products and recall notices in it are invented, waiting time is cut, and the phone notification is a drawing with the app's real alert text (alerts arrive in Telegram). In the film the shop's list was entered by a script; on the live site Firecrawl reads the page. The scenes are 3D renders and the voice is AI-generated.
 
 ## Post
 

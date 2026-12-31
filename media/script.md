@@ -22,10 +22,10 @@
 
 ## What was arranged
 
-- **The recalled products are invented.** The makers Kestrovolt and Fennimoor, the numbers PB-2063 and EK-4180, and their notices exist only on the computer that made the film. The live site does not know them.
+- **The recalled products are invented.** The makers Kestrovolt and Fennimoor, the numbers PB-2063 and EK-4180, and their notices exist only on the computer that made the film. On the live site, PB-2063 is not "Recalled"; it comes back as a possible match with other makers' power banks.
 - **The answers are real.** The app itself matched the invented notices with its normal code, including the alert, which appeared on a watch list that was already open.
 - **Some of the page is left out.** The products hanging on the first page, the example links and the sections with real notices were hidden for the captures.
-- **The notification on the bedside phone is a drawing** that carries the app's own alert wording. Real alerts arrive in Telegram.
+- **The notification on the bedside phone is a drawing** that carries the app's own alert wording, and the film says so on screen. Real alerts arrive in Telegram.
 - **The shop's products were entered by a script.** On the live site, Firecrawl reads them from a web page.
 - **"Say it" is a real AssemblyAI result** from the live site. It heard a computer voice, not the film's.
 - **Time is shortened.** Reading a shop's page really takes half a minute or more.
