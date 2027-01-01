@@ -168,6 +168,44 @@ describe("a notice that arrives later", () => {
   });
 });
 
+describe("a notice reaches every list, however many there are", () => {
+  /** Puts things on many lists at once, past the limit on how fast one is added. */
+  async function crowd(
+    t: ReturnType<typeof fresh>,
+    lists: number,
+    thing: { name: string; code?: string; codeNorm?: string },
+  ) {
+    await t.run(async (ctx) => {
+      for (let i = 0; i < lists; i++) {
+        const owner = `list-crowd-${String(i).padStart(12, "0")}`;
+        await ctx.db.insert("items", { owner, ...thing, addedAt: Date.now() });
+      }
+    });
+  }
+
+  const alerted = (t: ReturnType<typeof fresh>) =>
+    t.run(async (ctx) => {
+      const alerts = await ctx.db.query("alerts").collect();
+      return { alerts: alerts.length, lists: new Set(alerts.map((a) => a.owner)).size };
+    });
+
+  test("more than fifty lists watching one model number", async () => {
+    const t = fresh();
+    await crowd(t, 120, { name: "saw blade", code: "DWA11060", codeNorm: "DWA11060" });
+    await t.mutation(internal.recalls.upsertBatch, { recalls: [blade] });
+    await settle(t);
+    expect(await alerted(t)).toEqual({ alerts: 120, lists: 120 });
+  });
+
+  test("more lists than one pass reads, matched by name alone", async () => {
+    const t = fresh();
+    await crowd(t, 1203, { name: "DeWalt saw blade" });
+    await t.mutation(internal.recalls.upsertBatch, { recalls: [blade] });
+    await settle(t);
+    expect(await alerted(t)).toEqual({ alerts: 1203, lists: 1203 });
+  });
+});
+
 describe("one list cannot reach another", () => {
   test("another key sees nothing and can remove or dismiss nothing", async () => {
     const t = fresh();

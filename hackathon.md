@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** universal-3-6-pro (AssemblyAI)
 - **Started:** 2026-12-29T07:13:21Z
-- **Last updated:** 2027-01-01T05:43:26Z
+- **Last updated:** 2027-01-01T06:25:04Z
 
 ## Partner evidence
 
@@ -202,3 +202,14 @@ The product is taken out of the address before anything goes to Sentry
 `tests/pass.test.ts`). Tested, and tried in a browser against the backend on this
 computer, then put on the live site, where a passed-on link opened, ran its check and
 could be watched and copied.
+
+### 2027-01-01 - No list left out of a new notice
+A new notice was matched against at most 50 watched items for each model number and
+100 for each name search, across everybody's lists, so with enough people watching,
+some would never have been told. It now reads every watched item, a page of lists at
+a time through the workpool, and puts each to the same rule that answers a check. A
+list is never split between pages, so its phone still gets one message. Tests with 120
+and 1,203 lists got 100 alerts before and all of them after (`convex/watch.ts`,
+`tests/watch.test.ts`, `tests/phone.test.ts`). The work now grows with the number of
+watched items, which would need another way before reloading the whole archive for
+very many lists. Not on the live site yet.

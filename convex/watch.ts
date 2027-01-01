@@ -10,9 +10,7 @@ import {
 } from "./_generated/server";
 import {
   decide,
-  keyWords,
   normalizeCode,
-  plural,
   type Decision,
   type FoundCode,
   type RecallFacts,
@@ -20,9 +18,15 @@ import {
 import { limits } from "./limits";
 import { matchItem } from "./match";
 import { tellPhones } from "./phone";
+import { matchPool } from "./pools";
 import { MAX_CODES } from "./recalls";
 
 const MAX_ITEMS = 200;
+
+// Watched things read in one pass of a new notice. It has to stay above what
+// one list can hold (MAX_ITEMS and the sample), so that a pass always gets
+// through at least one whole list.
+const PAGE = 500;
 
 /** A list's key is a long random id from the browser. Anything else is refused. */
 export function listKey(list: string): string {
@@ -289,11 +293,18 @@ async function tell(
 
 /**
  * Matches one notice against every watched item. Queued by `upsertBatch` for
- * each notice it saves. Returns how many alerts it made or raised.
+ * each notice it saves. Returns how many alerts this pass made or raised.
+ *
+ * Every item is read and put to the same rule that answers a check, so no list
+ * can be left out for being one of many. Items are read in order of list, a
+ * page at a time, and a list is never split between two pages, which keeps its
+ * phone to one message. The work is notices times items: fine for the daily
+ * feed, and the thing to change before reloading the whole archive for a great
+ * many lists.
  */
 export const matchNotice = internalMutation({
-  args: { recallId: v.id("recalls") },
-  handler: async (ctx, { recallId }): Promise<number> => {
+  args: { recallId: v.id("recalls"), after: v.optional(v.string()) },
+  handler: async (ctx, { recallId, after }): Promise<number> => {
     const r = await ctx.db.get("recalls", recallId);
     if (!r) return 0;
     const codes = await ctx.db
@@ -302,37 +313,35 @@ export const matchNotice = internalMutation({
       .take(MAX_CODES);
     const facts = { nameText: r.nameText, brandText: r.brandText, codes };
 
-    // Watched items with a code the notice lists, then items with a close name.
-    const candidates = new Map<Id<"items">, Doc<"items">>();
-    for (const c of codes) {
-      if (c.kind !== "model" && c.kind !== "upc") continue;
-      if (candidates.size >= 300) break;
-      const same = await ctx.db
-        .query("items")
-        .withIndex("by_codeNorm", (q) => q.eq("codeNorm", c.norm))
-        .take(50);
-      for (const i of same) candidates.set(i._id, i);
-    }
-    // Asked twice, as "bike" and as "bikes": the index does not know plurals.
-    const words = keyWords(
-      `${r.brandText ?? ""} ${r.productNames.join(" ")} ${r.title}`,
-    ).slice(0, 16);
-    for (const asked of [words, words.map(plural)]) {
-      if (asked.length === 0) continue;
-      const close = await ctx.db
-        .query("items")
-        .withSearchIndex("search_name", (q) => q.search("name", asked.join(" ")))
-        .take(100);
-      for (const i of close) candidates.set(i._id, i);
+    let items = await ctx.db
+      .query("items")
+      .withIndex("by_owner", (q) => q.gt("owner", after ?? ""))
+      .take(PAGE);
+    // A full page may stop partway through its last list, so that list waits
+    // for the next one.
+    let next: string | undefined;
+    if (items.length === PAGE) {
+      const cut = items[PAGE - 1].owner;
+      items = items.filter((i) => i.owner !== cut);
+      next = items[items.length - 1]?.owner;
     }
 
     const made = [];
-    for (const item of candidates.values()) {
+    for (const item of items) {
       if (item.sample) continue;
       const alertId = await tell(ctx, item, r, facts, "feed");
       if (alertId) made.push({ owner: item.owner, alertId });
     }
     await tellPhones(ctx, recallId, made);
+    if (next !== undefined) {
+      // Through the pool, so a later page that fails is reported too.
+      await matchPool.enqueueMutation(
+        ctx,
+        internal.watch.matchNotice,
+        { recallId, after: next },
+        { onComplete: internal.watch.matched },
+      );
+    }
     return made.length;
   },
 });

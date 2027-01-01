@@ -210,6 +210,29 @@ describe("a new notice", () => {
     expect(sent).toHaveLength(1);
   });
 
+  test("makes one message for a list that falls where one pass ends", async () => {
+    const t = fresh();
+    const last = "list-zzzzzzzz-1111-2222-3333";
+    await linkTo(t, last, "chat-a");
+    // 499 other lists sort first, so this list's two things would be split.
+    await t.run(async (ctx) => {
+      for (let i = 0; i < 499; i++) {
+        await ctx.db.insert("items", {
+          owner: `list-aaaa-${String(i).padStart(14, "0")}`,
+          name: "porcelain teapot",
+          addedAt: Date.now(),
+        });
+      }
+    });
+    await t.mutation(api.watch.add, { list: last, name: "DeWalt saw blade", code: "DWA11060" });
+    await t.mutation(api.watch.add, { list: last, name: "Spare DeWalt blade", code: "DWA11060" });
+    sent = [];
+    await t.mutation(internal.recalls.upsertBatch, { recalls: [blade] });
+    await settle(t);
+    expect(sent).toHaveLength(1);
+    expect(sent[0].text).toContain("Spare DeWalt blade");
+  });
+
   test.each(["PHOTON_API_KEY", "PHOTON_PROJECT_ID"])(
     "still shows on the page when %s is missing",
     async (key) => {
