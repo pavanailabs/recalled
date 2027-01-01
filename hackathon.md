@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** universal-3-6-pro (AssemblyAI)
 - **Started:** 2026-12-29T07:13:21Z
-- **Last updated:** 2027-01-01T06:25:04Z
+- **Last updated:** 2027-01-01T06:27:29Z
 
 ## Partner evidence
 
@@ -212,4 +212,4 @@ list is never split between pages, so its phone still gets one message. Tests wi
 and 1,203 lists got 100 alerts before and all of them after (`convex/watch.ts`,
 `tests/watch.test.ts`, `tests/phone.test.ts`). The work now grows with the number of
 watched items, which would need another way before reloading the whole archive for
-very many lists. Not on the live site yet.
+very many lists. Put on the live site the same day.
