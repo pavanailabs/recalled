@@ -1,5 +1,6 @@
 import { useMutation } from "convex/react";
 import {
+  useEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -7,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { api } from "../convex/_generated/api";
+import { readPass } from "../shared/pass";
 import { BuiltWith } from "./Partners";
 import { Latest } from "./Latest";
 import { BUTTON, CARD, day, deviceId, ERROR, LINK, problem, WORD } from "./lib";
@@ -46,6 +48,9 @@ export function Check() {
     setName(n);
     setCode(c);
   });
+  // Set when the address is a link that came with a second-hand thing.
+  const [passed] = useState(() => readPass(window.location.hash));
+  const opened = useRef(false);
 
   async function run(n: string, c: string) {
     setName(n);
@@ -69,6 +74,14 @@ export function Check() {
       setBusy(false);
     }
   }
+
+  // Whoever opens such a link sees the recalls already out without pressing
+  // anything. Nothing is put on their list until they ask.
+  useEffect(() => {
+    if (!passed || opened.current) return;
+    opened.current = true;
+    void run(passed.name, passed.code);
+  });
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -178,6 +191,13 @@ export function Check() {
             )}
             {examples}
           </div>
+          {passed?.name === asked.name && passed.code === asked.code && (
+            <p className="rounded-2xl border border-line bg-raise p-5">
+              <strong>This link came with the thing.</strong> Compare the number
+              with its label. Then press “Keep watching this” to follow it on
+              your own list.
+            </p>
+          )}
           <Verdict key={outcome.checkedAt} outcome={outcome} asked={asked} />
         </section>
       )}

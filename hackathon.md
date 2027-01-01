@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** universal-3-6-pro (AssemblyAI)
 - **Started:** 2026-12-29T07:13:21Z
-- **Last updated:** 2026-12-31T12:54:00Z
+- **Last updated:** 2027-01-01T05:38:14Z
 
 ## Partner evidence
 
@@ -191,3 +191,13 @@ phone notification is a drawing with the app's real alert text, and the shop's p
 were entered by a script instead of being read by Firecrawl. `media/script.md` has the
 words and the full list. Also remade the thumbnail and app image, and stopped a long shop
 address from breaking in the middle of a shelf's heading (`src/Shelf.tsx`).
+
+### 2027-01-01 - Pass it on
+Someone asked under the post whether the alerts can go with a stroller when it
+changes hands. Each watched thing now has a "Pass it on" link that carries its name
+and model number, and never the list's key. Opening it runs the check, so recalls
+already out show at once, and the new owner can keep watching it on their own list.
+The product is taken out of the address before anything goes to Sentry
+(`shared/pass.ts`, `src/Watching.tsx`, `src/Check.tsx`, `shared/scrub.ts`,
+`tests/pass.test.ts`). Tested, and tried in a browser against the backend on this
+computer. Not on the live site yet.

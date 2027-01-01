@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
+import { passHash } from "../shared/pass";
 import { AlertMyPhone } from "./Phone";
 import {
   BADGE,
@@ -8,9 +9,11 @@ import {
   CARD,
   CHIP,
   ERROR,
+  FIELD,
   LINK,
   listKey,
   problem,
+  QUIET,
   SMALL_LINK,
   WORD,
 } from "./lib";
@@ -72,6 +75,45 @@ export function KeepWatching({ name, code }: { name: string; code: string }) {
         </p>
       )}
     </div>
+  );
+}
+
+/** A link to send with a thing that is sold or given away. */
+function PassOn({ name, code }: { name: string; code: string | null }) {
+  const [copied, setCopied] = useState(false);
+  const link = `${window.location.origin}${window.location.pathname}${passHash(name, code)}`;
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+    } catch {
+      // The link is in the box to copy by hand.
+    }
+  }
+
+  return (
+    <details className="group">
+      <summary className={`cursor-pointer ${SMALL_LINK}`}>Pass it on</summary>
+      <div className="mt-3 grid gap-3 rounded-2xl bg-well p-4">
+        <p>
+          Selling it or giving it away? Send this link along. It carries the
+          name and number, not your list.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <input
+            readOnly
+            value={link}
+            aria-label={`Link to pass on with ${name}`}
+            onFocus={(e) => e.target.select()}
+            className={`${FIELD} min-w-0 flex-1 font-mono text-sm`}
+          />
+          <button type="button" className={QUIET} onClick={() => void copy()}>
+            {copied ? "Copied" : "Copy link"}
+          </button>
+        </div>
+      </div>
+    </details>
   );
 }
 
@@ -272,13 +314,18 @@ export function Watching() {
                   </div>
                 ))}
 
-                <button
-                  type="button"
-                  onClick={() => void remove({ list, itemId: item.id })}
-                  className={`mt-5 ${SMALL_LINK}`}
-                >
-                  Stop watching
-                </button>
+                <div className="mt-5 grid gap-3">
+                  {!item.sample && (
+                    <PassOn name={item.name} code={item.code} />
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void remove({ list, itemId: item.id })}
+                    className={`justify-self-start ${SMALL_LINK}`}
+                  >
+                    Stop watching
+                  </button>
+                </div>
               </li>
             );
           })}
