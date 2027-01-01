@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** universal-3-6-pro (AssemblyAI)
 - **Started:** 2026-12-29T07:13:21Z
-- **Last updated:** 2027-01-01T05:38:14Z
+- **Last updated:** 2027-01-01T05:43:26Z
 
 ## Partner evidence
 
@@ -200,4 +200,5 @@ already out show at once, and the new owner can keep watching it on their own li
 The product is taken out of the address before anything goes to Sentry
 (`shared/pass.ts`, `src/Watching.tsx`, `src/Check.tsx`, `shared/scrub.ts`,
 `tests/pass.test.ts`). Tested, and tried in a browser against the backend on this
-computer. Not on the live site yet.
+computer, then put on the live site, where a passed-on link opened, ran its check and
+could be watched and copied.

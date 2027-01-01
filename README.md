@@ -25,6 +25,7 @@ No sign-up is needed.
 5. Open **Check a shelf**, start one, add two things, and press **Finish and get the record**.
 6. On **Check a shelf**, press **Use our sample shop page**, then **Read the page**. Three of its eight things are recalled. Any public page that lists products works too.
 7. Open **How it works** to see which partner services are switched on in this copy.
+8. Under **Things you are watching**, open **Pass it on** on something you added. The link runs the same check for the next owner, and does not carry your list.
 
 ## What it uses
 
