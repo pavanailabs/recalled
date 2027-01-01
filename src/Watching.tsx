@@ -97,8 +97,8 @@ function PassOn({ name, code }: { name: string; code: string | null }) {
       <summary className={`cursor-pointer ${SMALL_LINK}`}>Pass it on</summary>
       <div className="mt-3 grid gap-3 rounded-2xl bg-well p-4">
         <p>
-          Selling it or giving it away? Send this link along. It carries the
-          name and number, not your list.
+          Selling it or giving it away? Send this link along. It carries the{" "}
+          {code ? "name and number" : "name"}, not your list.
         </p>
         <div className="flex flex-wrap gap-3">
           <input

@@ -193,9 +193,11 @@ export function Check() {
           </div>
           {passed?.name === asked.name && passed.code === asked.code && (
             <p className="rounded-2xl border border-line bg-raise p-5">
-              <strong>This link came with the thing.</strong> Compare the number
-              with its label. Then press “Keep watching this” to follow it on
-              your own list.
+              <strong>This link came with the thing.</strong>{" "}
+              {passed.code
+                ? "Compare the number with its label. Then"
+                : "It has no model number: if the label shows one, add it and check again. Then"}{" "}
+              press “Keep watching this” to follow it on your own list.
             </p>
           )}
           <Verdict key={outcome.checkedAt} outcome={outcome} asked={asked} />

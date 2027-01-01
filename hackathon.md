@@ -195,7 +195,7 @@ address from breaking in the middle of a shelf's heading (`src/Shelf.tsx`).
 ### 2027-01-01 - Pass it on
 Someone asked under the post whether the alerts can go with a stroller when it
 changes hands. Each watched thing now has a "Pass it on" link that carries its name
-and model number, and never the list's key. Opening it runs the check, so recalls
+and any model number, and never the list's key. Opening it runs the check, so recalls
 already out show at once, and the new owner can keep watching it on their own list.
 The product is taken out of the address before anything goes to Sentry
 (`shared/pass.ts`, `src/Watching.tsx`, `src/Check.tsx`, `shared/scrub.ts`,
